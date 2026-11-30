@@ -1,24 +1,27 @@
 /**
- * Select 插件统一管理：framework / theme / layout / language 四个 Select
- * Theme Select 内含 Custom Color 选项，点击时在 dropdown 底部内嵌 ew-color-picker
+ * Select 插件统一管理：framework / layout / language 三个 Select + theme Drawer
  *
- * @ew-color-picker/select ≥ 2.0.19 已修复 appendTo: body 后的 outside-click bug
- * （handleDocumentMousedown 现在同时检查 container.contains 和 dropdown.contains），
- * 也修复了 handleDropdownClick 找不到 option 的问题，无需再 patch。
+ * Theme 不再用 Select dropdown，而是一个按钮触发右侧 Drawer：
+ *   - 深浅色主题选项（Light / Dark / High Contrast）
+ *   - Custom Color（ew-color-picker）
  */
 import { Select, type SelectOption } from "@ew-color-picker/select";
 import ewColorPicker from "ew-color-picker";
 import { translations } from "../const";
+import { $ } from "../utils";
 import { getConfig, updateTheme, updateLayout, updateLanguage, updateFrameworkConfig } from "./config-manager";
-import { reapplyThemeColor, closeThemePicker } from "./theme-manager";
+import { applyThemeColor, reapplyThemeColor, closeThemePicker } from "./theme-manager";
+import { updateUILanguage } from "./ui-manager";
+import { ewDrawer, type DrawerInstance } from "../plugins/drawer";
 
 type Lang = "en" | "zh";
 
 let frameworkSelect: Select | null = null;
-let themeSelect: Select | null = null;
 let layoutSelect: Select | null = null;
 let languageSelect: Select | null = null;
-let mountedPicker: ewColorPicker | null = null;
+let themeTrigger: HTMLButtonElement | null = null;
+let currentDrawer: DrawerInstance | null = null;
+let drawerPicker: ewColorPicker | null = null;
 
 function makeItems(lang: Lang) {
   const t = translations[lang] || {};
@@ -35,12 +38,6 @@ function makeItems(lang: Lang) {
       { label: "Solid", value: "solid" },
       { label: "Solid TypeScript", value: "solid-ts" },
     ] as SelectOption[],
-    theme: [
-      { label: t.light || "Light", value: "vs" },
-      { label: t.dark || "Dark", value: "vs-dark" },
-      { label: t.highContrast || "High Contrast", value: "hc-black" },
-      { label: `🎨 ${t.customColor || "Custom Color"}`, value: "custom" },
-    ] as SelectOption[],
     layout: [
       { label: t.horizontal || "Horizontal", value: "horizontal" },
       { label: t.vertical || "Vertical", value: "vertical" },
@@ -55,63 +52,155 @@ function makeItems(lang: Lang) {
 }
 
 /**
- * 把 color picker 直接插到 Theme Select dropdown 底部
+ * Theme 名称映射（value → label）
  */
-function mountPickerInThemeDropdown() {
-  closeThemePicker();
-  if (!themeSelect) return;
-  const selAny = themeSelect as any;
-  const dropdown = selAny.dropdown;
-  if (!dropdown) return;
+function themeLabel(value: string, lang: Lang): string {
+  const t = translations[lang] || {};
+  const map: Record<string, string> = {
+    "vs": t.light || "Light",
+    "vs-dark": t.dark || "Dark",
+    "hc-black": t.highContrast || "High Contrast",
+  };
+  return map[value] || value;
+}
 
-  let mount = dropdown.querySelector("#ew-select-picker-mount") as HTMLElement | null;
-  if (mount) {
-    mount.style.display = mount.style.display === "none" ? "" : "none";
-    if (mount.style.display === "none") {
-      mountedPicker?.destroy();
-      mountedPicker = null;
-    }
-    return;
-  }
+/**
+ * 创建 Theme 抽屉里的深浅色选项 UI
+ */
+function buildThemeSection(currentTheme: string, lang: Lang): HTMLElement {
+  const t = translations[lang] || {};
+  const wrap = document.createElement("div");
+  wrap.className = "ew-theme-section";
+  wrap.innerHTML = `
+    <div class="ew-theme-section-title">${t.appearance || "Appearance"}</div>
+    <div class="ew-theme-options">
+      <button class="ew-theme-card" data-theme="vs" role="option" aria-checked="${currentTheme === "vs"}">
+        <span class="ew-theme-preview ew-theme-preview--light"></span>
+        <span class="ew-theme-label">${t.light || "Light"}</span>
+      </button>
+      <button class="ew-theme-card" data-theme="vs-dark" role="option" aria-checked="${currentTheme === "vs-dark"}">
+        <span class="ew-theme-preview ew-theme-preview--dark"></span>
+        <span class="ew-theme-label">${t.dark || "Dark"}</span>
+      </button>
+      <button class="ew-theme-card" data-theme="hc-black" role="option" aria-checked="${currentTheme === "hc-black"}">
+        <span class="ew-theme-preview ew-theme-preview--hc"></span>
+        <span class="ew-theme-label">${t.highContrast || "High Contrast"}</span>
+      </button>
+    </div>
+  `;
 
-  mount = document.createElement("div");
-  mount.id = "ew-select-picker-mount";
-  dropdown.appendChild(mount);
+  wrap.querySelectorAll(".ew-theme-card").forEach((card) => {
+    card.addEventListener("click", () => {
+      const value = card.getAttribute("data-theme")!;
+      updateTheme(value);
+      reapplyThemeColor();
+      wrap.querySelectorAll(".ew-theme-card").forEach((c) => {
+        c.setAttribute("aria-checked", c === card ? "true" : "false");
+      });
+      updateThemeTriggerText(lang);
+    });
+  });
 
+  return wrap;
+}
+
+/**
+ * 创建 Custom Color 区域 + ew-color-picker
+ */
+function buildCustomColorSection(lang: Lang): HTMLElement {
+  const t = translations[lang] || {};
+  const wrap = document.createElement("div");
+  wrap.className = "ew-theme-section";
+  wrap.innerHTML = `
+    <div class="ew-theme-section-title">🎨 ${t.customColor || "Custom Color"}</div>
+    <div class="ew-theme-picker-mount"></div>
+  `;
+
+  const mount = wrap.querySelector(".ew-theme-picker-mount")!;
   const current =
     localStorage.getItem("editor-brand-color") ||
     getComputedStyle(document.documentElement).getPropertyValue("--brand").trim() ||
     "#4caf50";
 
-  mountedPicker = new ewColorPicker({
-    el: mount,
+  drawerPicker?.destroy();
+  drawerPicker = new ewColorPicker({
+    el: mount as HTMLElement,
     defaultColor: current,
     predefineColor: [
       "#4caf50", "#2196f3", "#f44336", "#ff9800",
       "#9c27b0", "#00bcd4", "#607d8b", "#e91e63",
     ],
     showCopyColor: false,
-    sure: () => {
-      selAny.close?.();
-      setTimeout(() => {
-        mountedPicker?.destroy();
-        mountedPicker = null;
-        mount?.remove();
-      }, 200);
-    },
-    clear: () => {
-      selAny.close?.();
-      setTimeout(() => {
-        mountedPicker?.destroy();
-        mountedPicker = null;
-        mount?.remove();
-      }, 200);
+    boundary: '.ew-drawer-body',
+    autoPanelPosition: true,
+    sure: (color: string) => applyThemeColor(color),
+    clear: () => applyThemeColor("#4caf50"),
+  });
+
+  return wrap;
+}
+
+/**
+ * 打开 Theme Drawer
+ */
+function openThemeDrawer(lang: Lang) {
+  const config = getConfig();
+
+  // 关闭上一个
+  currentDrawer?.destroy();
+  drawerPicker?.destroy();
+
+  const content = document.createElement("div");
+  content.appendChild(buildThemeSection(config.theme, lang));
+
+  const divider = document.createElement("div");
+  divider.className = "ew-theme-divider";
+  content.appendChild(divider);
+
+  content.appendChild(buildCustomColorSection(lang));
+
+  const t = translations[lang] || {};
+  currentDrawer = ewDrawer({
+    title: t.theme || "Theme",
+    content,
+    width: "360px",
+    onClose: () => {
+      drawerPicker?.destroy();
+      drawerPicker = null;
+      currentDrawer = null;
     },
   });
 }
 
+/**
+ * 创建 / 更新 header 里的 theme 按钮
+ */
+function ensureThemeTrigger(lang: Lang, currentTheme: string) {
+  const container = $("#theme-select");
+  if (!container) return;
+
+  if (!themeTrigger) {
+    themeTrigger = document.createElement("button");
+    themeTrigger.className = "btn ew-theme-trigger";
+    themeTrigger.type = "button";
+    container.appendChild(themeTrigger);
+
+    themeTrigger.addEventListener("click", () => {
+      openThemeDrawer(lang);
+    });
+  }
+  updateThemeTriggerText(lang, currentTheme);
+}
+
+function updateThemeTriggerText(lang: Lang, currentTheme?: string) {
+  if (!themeTrigger) return;
+  const config = getConfig();
+  const theme = currentTheme || config.theme;
+  themeTrigger.textContent = `🎨 ${themeLabel(theme, lang)}`;
+}
+
 export function initSelects(lang: Lang) {
-  const { framework, theme, layout, language } = makeItems(lang);
+  const { framework, layout, language } = makeItems(lang);
   const config = getConfig();
 
   if (!frameworkSelect) {
@@ -121,6 +210,7 @@ export function initSelects(lang: Lang) {
       size: "default",
       className: "ew-code-editor-select",
       appendTo: document.body,
+      clearable: false,
       onChange: (val) => updateFrameworkConfig(String(val)),
     });
     frameworkSelect.mount("#framework-select");
@@ -129,28 +219,8 @@ export function initSelects(lang: Lang) {
     frameworkSelect.setValue(config.framework, false);
   }
 
-  if (!themeSelect) {
-    themeSelect = new Select({
-      value: config.theme,
-      items: theme,
-      size: "default",
-      className: "ew-code-editor-select",
-      appendTo: document.body,
-      onChange: (val) => {
-        const value = String(val);
-        if (value === "custom") {
-          mountPickerInThemeDropdown();
-          return;
-        }
-        updateTheme(value);
-        setTimeout(reapplyThemeColor, 50);
-      },
-    });
-    themeSelect.mount("#theme-select");
-  } else {
-    themeSelect.setItems(theme);
-    themeSelect.setValue(config.theme, false);
-  }
+  // Theme: 按钮触发 Drawer
+  ensureThemeTrigger(lang, config.theme);
 
   if (!layoutSelect) {
     layoutSelect = new Select({
@@ -159,6 +229,7 @@ export function initSelects(lang: Lang) {
       size: "default",
       className: "ew-code-editor-select",
       appendTo: document.body,
+      clearable: false,
       onChange: (val) => updateLayout(String(val)),
     });
     layoutSelect.mount("#layout-select");
@@ -174,13 +245,20 @@ export function initSelects(lang: Lang) {
       size: "default",
       className: "ew-code-editor-select",
       appendTo: document.body,
+      clearable: false,
       onChange: (val) => {
         const newLang = String(val) as Lang;
         updateLanguage(newLang);
+        updateUILanguage(newLang);
         const newItems = makeItems(newLang);
         frameworkSelect?.setItems(newItems.framework);
-        themeSelect?.setItems(newItems.theme);
         layoutSelect?.setItems(newItems.layout);
+        updateThemeTriggerText(newLang);
+        // Drawer 开着的话也刷新内容
+        if (currentDrawer) {
+          currentDrawer.destroy();
+          openThemeDrawer(newLang);
+        }
       },
     });
     languageSelect.mount("#language-select");
@@ -190,18 +268,22 @@ export function initSelects(lang: Lang) {
   }
 }
 
-export function setSelectValue(kind: "theme" | "layout" | "language", value: string) {
-  const map = { theme: themeSelect, layout: layoutSelect, language: languageSelect };
+export function setSelectValue(kind: "layout" | "language", value: string) {
+  const map = { layout: layoutSelect, language: languageSelect };
   map[kind]?.setValue(value, false);
 }
 
 export function destroySelects() {
   frameworkSelect?.destroy();
-  themeSelect?.destroy();
   layoutSelect?.destroy();
   languageSelect?.destroy();
+  currentDrawer?.destroy();
+  drawerPicker?.destroy();
   frameworkSelect = null;
-  themeSelect = null;
   layoutSelect = null;
   languageSelect = null;
+  currentDrawer = null;
+  drawerPicker = null;
+  themeTrigger = null;
+  closeThemePicker();
 }

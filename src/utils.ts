@@ -1,12 +1,18 @@
 import {
   $ as $ew,
-  on as onEw,
-  off as offEw,
-  createByTemplate,
-  insertNode as insertNodeEw,
-  isObject as isObjectEw,
-  isString as isStringEw,
-  isBoolean as isBooleanEw,
+  createConsoleLogger,
+} from "@ew-color-picker/utils";
+export {
+  $$,
+  addClass,
+  removeClass,
+  on,
+  off,
+  insertNode,
+  isObject,
+  isString,
+  isBoolean,
+  createByTemplate as createElement,
   colorHexToRgba,
   getContrastColor,
 } from "@ew-color-picker/utils";
@@ -19,57 +25,18 @@ import {
 import { compileSolid, isSolidFramework } from "./modules/solid-compiler";
 import { ewSolidStyles } from "./modules/solid-cdn";
 
-/* ========== 以下是 @ew-color-picker/utils 的重导出 / shim ========== */
+/* ========== @ew-color-picker/utils 重导出 ========== */
 
-/** $ 选择器（项目保留泛型签名） */
+/** $ 选择器（项目保留默认参数 el=document） */
 export const $ = <T extends HTMLElement>(
   selector: string,
   el: Document | HTMLElement = document
 ) => $ew<T>(selector, el);
 
-/** $$ 选择器（返回空数组更友好） */
-export const $$ = <T extends HTMLElement, U extends Document | HTMLElement>(
-  selector: string,
-  el?: U
-) => {
-  const list = (el || document).querySelectorAll<T>(selector);
-  return list;
-};
-
-/** addClass：项目用 rest，utils 用 string | string[]，shim 一次 */
-export const addClass = (el: HTMLElement, ...classNames: string[]) => {
-  el.classList.add(...classNames);
-};
-
-/** removeClass：同上 shim */
-export const removeClass = (el: HTMLElement, ...classNames: string[]) => {
-  el.classList.remove(...classNames);
-};
-
-/** createElement 走 utils.createByTemplate，别名导出 */
-export const createElement = (temp: string) => createByTemplate(temp);
-
-export const insertNode = (
-  el: HTMLElement,
-  node: Node,
-  oldNode?: Node
-) => insertNodeEw(el, node, oldNode);
-
-export const isObject = (value: unknown): value is Record<string, any> =>
-  isObjectEw(value);
-export const isString = (value: unknown): value is string => isStringEw(value);
-export const isBoolean = (value: any): value is boolean => isBooleanEw(value);
 export const handleClassName = (className?: string, status?: boolean) => {
-  // utils 版本只接收 className，status 布尔开关语义保持
   const condition = typeof status === "boolean" ? status : !!className;
   return condition ? ` ${className}` : "";
 };
-
-export const on = onEw;
-export const off = offEw;
-
-/** 颜色换算：供 theme-manager 使用 */
-export { colorHexToRgba, getContrastColor };
 
 
 /**
@@ -305,87 +272,70 @@ export const hideLoading = (elementId?: string) => {
 };
 
 /**
- * 控制台信息主题系统
+ * 控制台主题系统：基础 log/warn/error 走 createConsoleLogger，
+ * 项目独有的 success/info/debug/title/subtitle/highlight/code 手动扩展
  */
-class ConsoleTheme {
-  private static styles = {
-    success: 'color: #10b981; font-weight: bold;',
-    info: 'color: #3b82f6; font-weight: bold;',
-    warning: 'color: #f59e0b; font-weight: bold;',
-    error: 'color: #ef4444; font-weight: bold;',
-    debug: 'color: #8b5cf6; font-weight: bold;',
-    title: 'color: #1f2937; font-weight: bold; font-size: 14px;',
-    subtitle: 'color: #6b7280; font-weight: normal; font-size: 12px;',
-    highlight: 'color: #059669; font-weight: bold; background: #d1fae5; padding: 2px 4px; border-radius: 3px;',
-    code: 'color: #7c3aed; font-family: "Monaco", "Menlo", "Ubuntu Mono", monospace; background: #f3f4f6; padding: 1px 3px; border-radius: 2px;',
-  };
+const _base = createConsoleLogger({ prefix: "ew-code-editor", timestamp: false });
 
-  private static icons = {
-    success: '✅',
-    info: 'ℹ️',
-    warning: '⚠️',
-    error: '❌',
-    debug: '🐛',
-    title: '📋',
-    subtitle: '📝',
-    highlight: '✨',
-    code: '💻',
-  };
+const _styles = {
+  success: 'color: #10b981; font-weight: bold;',
+  info: 'color: #3b82f6; font-weight: bold;',
+  debug: 'color: #8b5cf6; font-weight: bold;',
+  title: 'color: #1f2937; font-weight: bold; font-size: 14px;',
+  subtitle: 'color: #6b7280; font-weight: normal; font-size: 12px;',
+  highlight: 'color: #059669; font-weight: bold; background: #d1fae5; padding: 2px 4px; border-radius: 3px;',
+  code: 'color: #7c3aed; font-family: "Monaco", "Menlo", "Ubuntu Mono", monospace; background: #f3f4f6; padding: 1px 3px; border-radius: 2px;',
+} as const;
 
-  static success(message: string, ...args: any[]) {
-    console.log(`%c${this.icons.success} ${message}`, this.styles.success, ...args);
-  }
+const _icons = {
+  success: '✅',
+  info: 'ℹ️',
+  debug: '🐛',
+  title: '📋',
+  subtitle: '📝',
+  highlight: '✨',
+  code: '💻',
+} as const;
 
-  static info(message: string, ...args: any[]) {
-    console.log(`%c${this.icons.info} ${message}`, this.styles.info, ...args);
-  }
+export const logger = {
+  log: _base.log,
+  warn: _base.warn,
+  warning: _base.warn,
+  error: _base.error,
 
-  static warning(message: string, ...args: any[]) {
-    console.log(`%c${this.icons.warning} ${message}`, this.styles.warning, ...args);
-  }
-
-  static error(message: string, ...args: any[]) {
-    console.log(`%c${this.icons.error} ${message}`, this.styles.error, ...args);
-  }
-
-  static debug(message: string, ...args: any[]) {
-    console.log(`%c${this.icons.debug} ${message}`, this.styles.debug, ...args);
-  }
-
-  static title(message: string, ...args: any[]) {
-    console.log(`%c${this.icons.title} ${message}`, this.styles.title, ...args);
-  }
-
-  static subtitle(message: string, ...args: any[]) {
-    console.log(`%c${this.icons.subtitle} ${message}`, this.styles.subtitle, ...args);
-  }
-
-  static highlight(message: string, ...args: any[]) {
-    console.log(`%c${this.icons.highlight} ${message}`, this.styles.highlight, ...args);
-  }
-
-  static code(message: string, ...args: any[]) {
-    console.log(`%c${this.icons.code} ${message}`, this.styles.code, ...args);
-  }
-
-  static group(title: string, callback: () => void) {
-    console.group(`%c${this.icons.title} ${title}`, this.styles.title);
+  success(message: string, ...args: any[]) {
+    console.log(`%c${_icons.success} ${message}`, _styles.success, ...args);
+  },
+  info(message: string, ...args: any[]) {
+    console.log(`%c${_icons.info} ${message}`, _styles.info, ...args);
+  },
+  debug(message: string, ...args: any[]) {
+    console.log(`%c${_icons.debug} ${message}`, _styles.debug, ...args);
+  },
+  title(message: string, ...args: any[]) {
+    console.log(`%c${_icons.title} ${message}`, _styles.title, ...args);
+  },
+  subtitle(message: string, ...args: any[]) {
+    console.log(`%c${_icons.subtitle} ${message}`, _styles.subtitle, ...args);
+  },
+  highlight(message: string, ...args: any[]) {
+    console.log(`%c${_icons.highlight} ${message}`, _styles.highlight, ...args);
+  },
+  code(message: string, ...args: any[]) {
+    console.log(`%c${_icons.code} ${message}`, _styles.code, ...args);
+  },
+  group(title: string, callback: () => void) {
+    console.group(`%c${_icons.title} ${title}`, _styles.title);
     callback();
     console.groupEnd();
-  }
-
-  static table(data: any) {
+  },
+  table(data: any) {
     console.table(data);
-  }
-
-  static time(label: string) {
+  },
+  time(label: string) {
     console.time(label);
-  }
-
-  static timeEnd(label: string) {
+  },
+  timeEnd(label: string) {
     console.timeEnd(label);
-  }
-}
-
-// 导出控制台主题
-export const logger = ConsoleTheme;
+  },
+};

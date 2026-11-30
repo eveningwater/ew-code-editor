@@ -54,7 +54,7 @@ async function init() {
   initTheme();
 
   // 设置初始框架
-  updateFramework("vanilla");
+  updateFramework(config.framework);
 
   // 运行初始代码
   runCode();

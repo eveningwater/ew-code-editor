@@ -95,13 +95,20 @@ export function updateFramework(framework: string) {
   }
 
   // 更新JavaScript编辑器的语言模式
-  import("./editor-manager").then(({ updateJsEditorLanguage, showTypeScriptErrors }) => {
+  import("./editor-manager").then(({ updateJsEditorLanguage, showTypeScriptErrors, formatEditorsCode }) => {
     // 延迟更新语言模式，确保内容已设置
-    setTimeout(() => {
+    setTimeout(async () => {
       if (updateJsEditorLanguage) {
         updateJsEditorLanguage(framework);
       }
-      
+
+      // 切换后自动格式化代码
+      try {
+        await formatEditorsCode();
+      } catch {
+        // 忽略格式化错误
+      }
+
       // 如果是TypeScript框架，延迟检查错误
       if (framework.includes("ts") || framework === "typescript") {
         setTimeout(() => {

@@ -4,6 +4,7 @@
 
 import { updateEditorsTheme } from "./editor-manager";
 import { updateFramework } from "./framework-manager";
+import { initLayout } from "./layout-manager";
 
 // 配置类型
 export interface EditorConfig {
@@ -18,7 +19,7 @@ const defaultConfig: EditorConfig = {
   theme: "vs-dark",
   layout: "horizontal",
   language: "zh",
-  framework: "Vanilla",
+  framework: "vanilla",
 };
 
 // 配置存储版本号：加新默认值后递增，让旧用户自动迁移
@@ -65,6 +66,7 @@ export function updateTheme(theme: string) {
  */
 export function updateLayout(layout: string) {
   currentConfig.layout = layout;
+  initLayout(layout as any);
 }
 
 /**
