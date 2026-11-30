@@ -27,8 +27,8 @@ function injectStyles() {
   const style = document.createElement("style");
   style.id = styleId;
   style.textContent = `
-.ew-drawer-mask{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:2000;opacity:0;transition:opacity .25s}
-.ew-drawer-mask.show{opacity:1}
+.ew-drawer-mask{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:2000;opacity:0;transition:opacity .25s;pointer-events:none}
+.ew-drawer-mask.show{opacity:1;pointer-events:auto}
 .ew-drawer{position:fixed;top:0;bottom:0;z-index:2001;background:var(--surface-bg);box-shadow:-4px 0 16px rgba(0,0,0,.1);display:flex;flex-direction:column;transition:transform .28s cubic-bezier(.4,0,.2,1);will-change:transform}
 .ew-drawer.right{right:0;transform:translateX(100%)}
 .ew-drawer.left{left:0;transform:translateX(-100%)}
@@ -95,6 +95,9 @@ export function ewDrawer(options: string | DrawerOptions) {
       cfg.onClose?.(inst);
       setTimeout(() => {
         if (host.parentNode) host.parentNode.removeChild(host);
+        // drawer 内可能有第三方组件 append 到 body 的残留 DOM（如 ew-color-picker panel）
+        // 一并清掉，避免下次 reopen 时定位异常
+        document.querySelectorAll(".ew-color-picker-host").forEach((n) => n.remove());
       }, 300);
     },
     setContent(content: string | HTMLElement) {

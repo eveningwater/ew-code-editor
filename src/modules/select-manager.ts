@@ -146,9 +146,12 @@ function buildCustomColorSection(lang: Lang): HTMLElement {
 function openThemeDrawer(lang: Lang) {
   const config = getConfig();
 
-  // 关闭上一个
+  // 先清理：drawer.destroy 是同步 remove host DOM，但 panel 可能还残留 body 上
   currentDrawer?.destroy();
   drawerPicker?.destroy();
+  drawerPicker = null;
+  // 强制扫掉 body 上所有残留 picker host（panel 的 destroy 不清理 DOM）
+  document.querySelectorAll(".ew-color-picker-host").forEach((n) => n.remove());
 
   const content = document.createElement("div");
   content.appendChild(buildThemeSection(config.theme, lang));
