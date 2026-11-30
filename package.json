@@ -16,7 +16,8 @@
     "assert": "^2.1.0",
     "babel-preset-solid": "^1.9.19",
     "typescript": "~5.7.2",
-    "vite": "^6.2.0"
+    "vite": "^6.2.0",
+    "ws": "^8.23.1"
   },
   "dependencies": {
     "@types/node": "^22.13.14",

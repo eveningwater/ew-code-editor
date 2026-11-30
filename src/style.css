@@ -743,6 +743,8 @@ body[data-theme="hc-black"] .dependency-item {
   overflow-y: auto;
   background: #fff;
   color: #333;
+  /* teleported 到 body，必须用非常高的 z-index 才盖过 Monaco（z-index:100）和其他编辑器面板 */
+  z-index: 9999 !important;
 }
 
 .ew-select__option {

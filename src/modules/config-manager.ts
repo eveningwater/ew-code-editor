@@ -18,7 +18,7 @@ const defaultConfig: EditorConfig = {
   theme: "vs-dark",
   layout: "horizontal",
   language: "zh",
-  framework: "typescript",
+  framework: "Vanilla",
 };
 
 // 配置存储版本号：加新默认值后递增，让旧用户自动迁移
