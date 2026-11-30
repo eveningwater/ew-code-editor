@@ -12,6 +12,8 @@
   },
   "devDependencies": {
     "@babel/standalone": "^8.1.4",
+    "@ew-color-picker/select": "2.0.20",
+    "@ew-color-picker/utils": "2.0.20",
     "@types/babel__standalone": "^7.1.9",
     "assert": "^2.1.0",
     "babel-preset-solid": "^1.9.19",

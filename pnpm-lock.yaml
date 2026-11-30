@@ -36,6 +36,12 @@ importers:
       '@babel/standalone':
         specifier: ^8.1.4
         version: 8.1.4
+      '@ew-color-picker/select':
+        specifier: 2.0.20
+        version: 2.0.20
+      '@ew-color-picker/utils':
+        specifier: 2.0.20
+        version: 2.0.20(@ew-color-picker/core@2.0.20)
       '@types/babel__standalone':
         specifier: ^7.1.9
         version: 7.1.9
