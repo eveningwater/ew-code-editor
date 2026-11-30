@@ -700,12 +700,12 @@ body[data-theme="hc-black"] .dependency-item {
   height: 32px;
   min-height: 32px;
   padding: 0 12px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--border-strong);
   border-radius: 4px;
-  background: #fff;
+  background: var(--btn-bg);
   font-size: 13px;
   font-family: inherit;
-  color: #333;
+  color: var(--text-primary);
   cursor: pointer;
   min-width: 120px;
   transition: border-color 0.15s, box-shadow 0.15s;
@@ -724,7 +724,7 @@ body[data-theme="hc-black"] .dependency-item {
 }
 
 .ew-code-editor-select .ew-select__caret {
-  color: #999;
+  color: var(--text-muted);
   font-size: 10px;
 }
 
@@ -732,11 +732,11 @@ body[data-theme="hc-black"] .dependency-item {
 .ew-select__dropdown {
   border-radius: 4px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-  border: 1px solid #eee;
+  border: 1px solid var(--border);
   max-height: 240px;
   overflow-y: auto;
-  background: #fff;
-  color: #333;
+  background: var(--surface-bg);
+  color: var(--text-primary);
   /* teleported 到 body，必须用非常高的 z-index 才盖过 Monaco（z-index:100）和其他编辑器面板 */
   z-index: 9999 !important;
 }
@@ -746,7 +746,7 @@ body[data-theme="hc-black"] .dependency-item {
   font-size: 13px;
   border: none;
   cursor: pointer;
-  color: #333 !important; /* 强制覆盖 Select 默认 #eee 继承 */
+  color: var(--text-primary) !important; /* 强制覆盖 Select 默认 #eee 继承 */
   background: transparent;
 }
 
@@ -763,22 +763,22 @@ body[data-theme="hc-black"] .dependency-item {
 /* 深色主题：trigger */
 body[data-theme="vs-dark"] .ew-code-editor-select .ew-select__trigger,
 body[data-theme="hc-black"] .ew-code-editor-select .ew-select__trigger {
-  background: #2d2d2d;
-  border-color: #3a3a3a;
-  color: #eee;
+  background: var(--btn-bg);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
 }
 
 /* 深色主题：dropdown（被 appendTo body，用 body 后代选择器） */
 body[data-theme="vs-dark"] .ew-select__dropdown,
 body[data-theme="hc-black"] .ew-select__dropdown {
-  background: #1e1e1e;
-  border-color: #3a3a3a;
+  background: var(--surface-bg);
+  border-color: var(--border);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
 }
 
 body[data-theme="vs-dark"] .ew-select__option,
 body[data-theme="hc-black"] .ew-select__option {
-  color: #eee !important;
+  color: var(--text-primary) !important;
   background: transparent;
 }
 
@@ -801,19 +801,19 @@ body[data-theme="hc-black"] .ew-select__option.is-hovering {
   height: 32px;
   padding: 0 12px;
   font-size: 13px;
-  border: 1px solid #dcdfe6;
+  border: 1px solid var(--border-strong);
   border-radius: 4px;
-  background: #fff;
-  color: #606266;
+  background: var(--btn-bg);
+  color: var(--text-primary);
   cursor: pointer;
   transition: border-color .15s, box-shadow .15s;
 }
 .ew-theme-trigger:hover { border-color: var(--brand); }
 body[data-theme="vs-dark"] .ew-theme-trigger,
 body[data-theme="hc-black"] .ew-theme-trigger {
-  background: #2d2d2d;
-  border-color: #3a3a3a;
-  color: #eee;
+  background: var(--btn-bg);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
 }
 body[data-theme="vs-dark"] .ew-theme-trigger:hover,
 body[data-theme="hc-black"] .ew-theme-trigger:hover {
@@ -831,16 +831,24 @@ body[data-theme="hc-black"] .ew-theme-trigger:hover {
 }
 .ew-theme-divider {
   height: 1px;
-  background: #f0f0f0;
+  background: var(--border);
   margin: 20px 0;
 }
 body[data-theme="vs-dark"] .ew-theme-divider,
 body[data-theme="hc-black"] .ew-theme-divider {
-  background: #3a3a3a;
+  background: var(--border);
+}
+.ew-theme-section-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+  text-transform: uppercase;
+  letter-spacing: .5px;
 }
 body[data-theme="vs-dark"] .ew-theme-section-title,
 body[data-theme="hc-black"] .ew-theme-section-title {
-  color: #a0a4ad;
+  color: var(--text-muted);
 }
 
 .ew-theme-options {
@@ -856,11 +864,11 @@ body[data-theme="hc-black"] .ew-theme-section-title {
   padding: 12px 8px;
   border: 2px solid transparent;
   border-radius: 8px;
-  background: #fafafa;
+  background: var(--btn-bg);
   cursor: pointer;
   transition: border-color .15s, background .15s, transform .1s;
 }
-.ew-theme-card:hover { background: #f0f0f0; }
+.ew-theme-card:hover { background: var(--btn-bg-hover); }
 .ew-theme-card[aria-checked="true"] {
   border-color: var(--brand);
   background: var(--brand-item-bg);
@@ -868,11 +876,11 @@ body[data-theme="hc-black"] .ew-theme-section-title {
 .ew-theme-card:active { transform: scale(.97); }
 body[data-theme="vs-dark"] .ew-theme-card,
 body[data-theme="hc-black"] .ew-theme-card {
-  background: #2d2d2d;
+  background: var(--btn-bg);
 }
 body[data-theme="vs-dark"] .ew-theme-card:hover,
 body[data-theme="hc-black"] .ew-theme-card:hover {
-  background: #353535;
+  background: var(--btn-bg-hover);
 }
 .ew-theme-preview {
   width: 100%;
@@ -894,11 +902,11 @@ body[data-theme="hc-black"] .ew-theme-card:hover {
 .ew-theme-label {
   font-size: 12px;
   font-weight: 500;
-  color: #606266;
+  color: var(--text-primary);
 }
 body[data-theme="vs-dark"] .ew-theme-label,
 body[data-theme="hc-black"] .ew-theme-label {
-  color: #ccc;
+  color: var(--text-primary);
 }
 
 /* Pick 颜色时 picker 面板贴在 drawer 里 */

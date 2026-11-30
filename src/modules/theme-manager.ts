@@ -15,6 +15,7 @@ const brandColor = useStorage<string>("editor-brand-color", DEFAULT_BRAND, {
 });
 
 let currentPicker: ewColorPicker | null = null;
+let _lastBrandTheme: string | null = null;
 
 /**
  * 判断深浅色模式（基于 Monaco data-theme）
@@ -94,7 +95,9 @@ function applyMonacoBrand(brand: string) {
   const customThemeName = `vs-brand-${brand.replace("#", "")}`;
 
   try {
-    // 如果已注册就跳过 defineTheme（Monaco 不允许重复注册同名主题）
+    // 先清掉上一个自定义主题（如果存在）
+    (monaco.editor as any).deleteTheme?.(_lastBrandTheme);
+
     monaco.editor.defineTheme(customThemeName, {
       base: baseTheme,
       inherit: true,
@@ -104,8 +107,8 @@ function applyMonacoBrand(brand: string) {
         "editor.selectionBackground": brandSelection,
         "editor.selectionHighlightBackground": brandSoft,
         // 当前行高亮
-        "editor.lineHighlightBackground": brandHighlight,
-        "editor.lineHighlightBorder": colorHexToRgba(brand, 0.4),
+        // "editor.lineHighlightBackground": brandHighlight,
+        // "editor.lineHighlightBorder": colorHexToRgba(brand, 0.4),
         // 搜索匹配
         "editor.findMatchBackground": brandFindMatch,
         "editor.findMatchHighlightBackground": brandSoft,
@@ -114,9 +117,43 @@ function applyMonacoBrand(brand: string) {
         // 选中单词高亮
         "editor.wordHighlightBackground": brandSoft,
         "editor.wordHighlightStrongBackground": brandSelection,
+        // ===== error / warning / info 全套 marker 颜色 =====
+        "editorError.foreground": colorHexToRgba(brand, 0.7),
+        "editorError.border": colorHexToRgba(brand, 0.4),
+        "editorError.background": colorHexToRgba(brand, dark ? 0.18 : 0.1),
+        "editorWarning.foreground": colorHexToRgba(brand, 0.6),
+        "editorWarning.border": colorHexToRgba(brand, 0.35),
+        "editorWarning.background": colorHexToRgba(brand, dark ? 0.12 : 0.08),
+        "editorInfo.foreground": colorHexToRgba(brand, 0.5),
+        "editorInfo.border": colorHexToRgba(brand, 0.3),
+        "editorInfo.background": colorHexToRgba(brand, dark ? 0.1 : 0.06),
+        // ===== hover widget / peek view =====
+        "editorHoverWidget.errorForeground": colorHexToRgba(brand, 0.85),
+        "editorHoverWidget.warningForeground": colorHexToRgba(brand, 0.75),
+        "peekViewError.foreground": colorHexToRgba(brand, 0.8),
+        "peekViewError.background": colorHexToRgba(brand, dark ? 0.2 : 0.12),
+        "peekViewTitle.pathForeground": colorHexToRgba(brand, 0.7),
+        // ===== problems panel icon =====
+        "problemsErrorIcon.foreground": colorHexToRgba(brand, 0.8),
+        "problemsWarningIcon.foreground": colorHexToRgba(brand, 0.7),
+        "problemsInfoIcon.foreground": colorHexToRgba(brand, 0.6),
+        // ===== diff editor =====
+        "diffEditor.insertedTextBackground": colorHexToRgba(brand, 0.15),
+        "diffEditor.removedTextBackground": colorHexToRgba(brand, 0.15),
+        // ===== debug =====
+        "debugExceptionWidget.background": colorHexToRgba(brand, dark ? 0.2 : 0.12),
+        "debugExceptionWidget.border": colorHexToRgba(brand, 0.5),
+        "debugEditorInlineUnemphasized.foreground": colorHexToRgba(brand, 0.6),
+        // ===== selected stack frame =====
+        "editorStackFrame1.background": colorHexToRgba(brand, 0.15),
+        "editorStackFrame2.background": colorHexToRgba(brand, 0.1),
+        // ===== minimap =====
+        "minimap.errorHighlight": colorHexToRgba(brand, 0.7),
+        "minimap.warningHighlight": colorHexToRgba(brand, 0.6),
       },
     });
     monaco.editor.setTheme(customThemeName);
+    _lastBrandTheme = customThemeName;
   } catch {
     // defineTheme 已注册过或 Monaco 还没 ready，忽略
   }
