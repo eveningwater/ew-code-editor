@@ -57,7 +57,9 @@ export function ewDrawer(options: string | DrawerOptions) {
   const isClickMask = cfg.isClickMask !== false;
   const container = cfg.container || document.body;
 
-  const host = createElement(`
+  // createElement(createByTemplate) 返回 DocumentFragment
+  // 倾倒到 DOM 后 frag 自身不在 DOM 树里，所以用 firstElementChild 拿到真正的 wrapper
+  const frag = createElement(`
     <div class="ew-drawer-wrapper">
       <div class="ew-drawer-mask"></div>
       <div class="ew-drawer ${placement}${handleClassName(cfg.rootClassName)}" style="width:${width}">
@@ -66,6 +68,9 @@ export function ewDrawer(options: string | DrawerOptions) {
       </div>
     </div>
   `);
+
+  // DocumentFragment 倾倒后自身脱离 DOM，必须拿 firstElementChild 当真正的 host
+  const host = frag.firstElementChild as HTMLElement;
 
   const body = host.querySelector(".ew-drawer-body") as HTMLElement;
   const mask = host.querySelector(".ew-drawer-mask") as HTMLElement;
@@ -79,10 +84,11 @@ export function ewDrawer(options: string | DrawerOptions) {
     }
   }
 
-  insertNode(container, host, null);
+  insertNode(container, frag, null);
 
   // ---------- 事件处理器（全部存引用，destroy 时能全部 off 掉） ----------
   let isDestroyed = false;
+  let isClosing = false;
   let animationTimer: number | null = null;
 
   const maskClickHandler = (e: Event) => {
@@ -112,20 +118,19 @@ export function ewDrawer(options: string | DrawerOptions) {
     $body: body,
     $mask: mask,
     open() {
-      if (isDestroyed) return;
+      if (isDestroyed || isClosing) return;
       addClass(mask, "show");
       addClass(drawer, "show");
     },
     close() {
-      if (isDestroyed) return;
-      isDestroyed = true;
+      if (isDestroyed || isClosing) return;
+      isClosing = true;
       removeClass(mask, "show");
       removeClass(drawer, "show");
-      cfg.onClose?.(inst);
-      // 动画结束后移除 host 和清事件，不再做全局 querySelectorAll（竞态会误删新 picker）
+      // 动画结束后统一调 destroy（会调 onClose、remove host、清事件）
       animationTimer = window.setTimeout(() => {
-        if (host.parentNode) host.parentNode.removeChild(host);
-        _cleanupAllListeners();
+        animationTimer = null;
+        inst.destroy();
       }, 300);
     },
     setContent(content: string | HTMLElement) {
@@ -147,7 +152,7 @@ export function ewDrawer(options: string | DrawerOptions) {
         clearTimeout(animationTimer);
         animationTimer = null;
       }
-      // 4) 同步移除宿主（不走动画）
+      // 4) 同步移除宿主
       if (host.parentNode) host.parentNode.removeChild(host);
     },
   };
