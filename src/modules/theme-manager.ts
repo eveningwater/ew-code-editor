@@ -2,9 +2,25 @@
  * 主题色管理器：自定义主色 + 深浅色派生 + ew-responsive-store 持久化
  * 配合 ew-color-picker 使用
  */
-import ewColorPicker from "ew-color-picker";
+import ewColorPicker from "@ew-color-picker/core";
+import HuePlugin from "@ew-color-picker/hue";
+import AlphaPlugin from "@ew-color-picker/alpha";
+import PredefinePlugin from "@ew-color-picker/predefine";
+import PanelPlugin from "@ew-color-picker/panel";
+import BoxPlugin from "@ew-color-picker/box";
+import InputPlugin from "@ew-color-picker/input";
+import ButtonPlugin from "@ew-color-picker/button";
 import { colorHexToRgba, setStyle } from "@ew-color-picker/utils";
 import { useStorage } from "ew-responsive-store";
+
+// picker 插件注册（必须 new 之前 .use）
+ewColorPicker.use(BoxPlugin);
+ewColorPicker.use(PanelPlugin);
+ewColorPicker.use(HuePlugin);
+ewColorPicker.use(AlphaPlugin);
+ewColorPicker.use(InputPlugin);
+ewColorPicker.use(ButtonPlugin);
+ewColorPicker.use(PredefinePlugin);
 
 // 默认主色
 export const DEFAULT_BRAND = "#4caf50";

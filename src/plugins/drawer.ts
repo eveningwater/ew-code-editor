@@ -4,7 +4,7 @@
  */
 import { closeIcon } from "../const";
 import { $, addClass, createElement, handleClassName, isString } from "../utils";
-import { insertNode, on, removeClass } from "@ew-color-picker/utils";
+import { insertNode, on, off, removeClass } from "@ew-color-picker/utils";
 
 export interface DrawerOptions {
   title?: string;
@@ -81,50 +81,76 @@ export function ewDrawer(options: string | DrawerOptions) {
 
   insertNode(container, host, null);
 
+  // ---------- 事件处理器（全部存引用，destroy 时能全部 off 掉） ----------
+  let isDestroyed = false;
+  let animationTimer: number | null = null;
+
+  const maskClickHandler = (e: Event) => {
+    if (!isClickMask) return;
+    if (e.target === mask) inst.close();
+  };
+
+  const closeBtnClickHandler = () => inst.close();
+
+  const escHandler = (e: Event) => {
+    if ((e as KeyboardEvent).key === "Escape") inst.close();
+  };
+
+  on(mask, "click", maskClickHandler);
+  const closeBtn = drawer.querySelector(".ew-drawer-close") as HTMLElement | null;
+  if (closeBtn) on(closeBtn, "click", closeBtnClickHandler);
+  on(document as any, "keydown", escHandler);
+
+  function _cleanupAllListeners() {
+    off(mask, "click", maskClickHandler);
+    if (closeBtn) off(closeBtn, "click", closeBtnClickHandler);
+    off(document as any, "keydown", escHandler);
+  }
+
   const inst = {
     $el: drawer,
     $body: body,
     $mask: mask,
     open() {
+      if (isDestroyed) return;
       addClass(mask, "show");
       addClass(drawer, "show");
     },
     close() {
+      if (isDestroyed) return;
+      isDestroyed = true;
       removeClass(mask, "show");
       removeClass(drawer, "show");
       cfg.onClose?.(inst);
-      setTimeout(() => {
+      // 动画结束后移除 host 和清事件，不再做全局 querySelectorAll（竞态会误删新 picker）
+      animationTimer = window.setTimeout(() => {
         if (host.parentNode) host.parentNode.removeChild(host);
-        // drawer 内可能有第三方组件 append 到 body 的残留 DOM（如 ew-color-picker panel）
-        // 一并清掉，避免下次 reopen 时定位异常
-        document.querySelectorAll(".ew-color-picker-host").forEach((n) => n.remove());
+        _cleanupAllListeners();
       }, 300);
     },
     setContent(content: string | HTMLElement) {
-      body.innerHTML = "";
       if (isString(content)) body.innerHTML = content;
-      else body.appendChild(content);
+      else {
+        body.innerHTML = "";
+        body.appendChild(content);
+      }
     },
     destroy() {
+      if (isDestroyed) return;
+      isDestroyed = true;
+      // 1) 调 onClose 让外部 destroy 内嵌组件
+      cfg.onClose?.(inst);
+      // 2) 清所有事件
+      _cleanupAllListeners();
+      // 3) 取消可能在跑的动画定时器
+      if (animationTimer !== null) {
+        clearTimeout(animationTimer);
+        animationTimer = null;
+      }
+      // 4) 同步移除宿主（不走动画）
       if (host.parentNode) host.parentNode.removeChild(host);
     },
   };
-
-  on(mask, "click", (e: Event) => {
-    if (!isClickMask) return;
-    if (e.target === mask) inst.close();
-  });
-
-  const closeBtn = drawer.querySelector(".ew-drawer-close") as HTMLElement | null;
-  if (closeBtn) {
-    on(closeBtn, "click", () => inst.close());
-  }
-
-  // ESC 关闭
-  const escHandler = (e: Event) => {
-    if ((e as KeyboardEvent).key === "Escape") inst.close();
-  };
-  on(document as any, "keydown", escHandler);
 
   inst.open();
   return inst;

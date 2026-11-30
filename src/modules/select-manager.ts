@@ -6,7 +6,7 @@
  *   - Custom Color（ew-color-picker）
  */
 import { Select, type SelectOption } from "@ew-color-picker/select";
-import ewColorPicker from "ew-color-picker";
+import ewColorPicker from "@ew-color-picker/core";
 import { translations } from "../const";
 import { $ } from "../utils";
 import { getConfig, updateTheme, updateLayout, updateLanguage, updateFrameworkConfig } from "./config-manager";
@@ -146,12 +146,9 @@ function buildCustomColorSection(lang: Lang): HTMLElement {
 function openThemeDrawer(lang: Lang) {
   const config = getConfig();
 
-  // 先清理：drawer.destroy 是同步 remove host DOM，但 panel 可能还残留 body 上
+  // destroy 现在会同步：调 onClose（destroy picker）+ 清 body 残留 + remove host
   currentDrawer?.destroy();
-  drawerPicker?.destroy();
   drawerPicker = null;
-  // 强制扫掉 body 上所有残留 picker host（panel 的 destroy 不清理 DOM）
-  document.querySelectorAll(".ew-color-picker-host").forEach((n) => n.remove());
 
   const content = document.createElement("div");
   content.appendChild(buildThemeSection(config.theme, lang));
