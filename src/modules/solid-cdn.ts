@@ -7,14 +7,16 @@
 const ESMBASE = "https://esm.sh";
 const UNPKG = "https://unpkg.com";
 const VERSION = import.meta.env.VITE_EW_SOLID_VERSION || "0.0.1";
+// 与 ew-solid-ui 构建时使用的 solid-js 版本保持一致（低版本缺少 setStyleProperty 等导出）
+const SOLID_VERSION = "1.9.20";
 
 const bundled = (pkg: string, external: string[]) =>
   `${ESMBASE}/${pkg}@${VERSION}?bundle&external=${external.join(",")}`;
 
 /** Solid 模板的 import map 映射 */
 export const ewSolidImportMap: Record<string, string> = {
-  "solid-js": "https://esm.sh/solid-js@1.9.5",
-  "solid-js/web": "https://esm.sh/solid-js@1.9.5/web",
+  "solid-js": `${ESMBASE}/solid-js@${SOLID_VERSION}`,
+  "solid-js/web": `${ESMBASE}/solid-js@${SOLID_VERSION}/web`,
   "ew-solid-ui": bundled("ew-solid-ui", ["solid-js", "solid-js/web"]),
   "ew-solid-ui/pro": `${ESMBASE}/ew-solid-ui@${VERSION}/pro?bundle&external=solid-js,solid-js/web,ew-solid-ui`,
   "ew-solid-ui/bits": `${ESMBASE}/ew-solid-ui@${VERSION}/bits?bundle&external=solid-js,solid-js/web`,
