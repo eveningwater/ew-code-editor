@@ -16,6 +16,9 @@ export default defineConfig({
     alias: {
       // 为Monaco编辑器的worker文件提供别名
       "monaco-editor": resolve(__dirname, "node_modules/monaco-editor"),
+      // babel-preset-solid 的依赖链（@babel/helper-module-imports）引用了 Node 内置 assert，
+      // 浏览器端默认会被替换成空实现，编译 Solid 代码时会报 "_assert is not a function"
+      assert: resolve(__dirname, "node_modules/assert/build/assert.js"),
     },
   },
   build: {

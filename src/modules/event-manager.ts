@@ -138,10 +138,19 @@ export function setupEventListeners() {
  * @param data 消息数据
  */
 function handleExternalMessage(data: Record<string, string>[]) {
-  // 这里可以添加消息处理逻辑
-  // 目前只是简单地将消息传递给编辑器
   import("./editor-manager").then(({ setEditorsContent }) => {
-    setEditorsContent(data);
+    // 先切换框架，再写入代码：Solid / TypeScript 等需要编译的代码
+    // 必须按对应框架预览，否则会被当成普通 JS 直接执行
+    const frameworkItem = data.find((item) => item?.type === "framework");
+    if (frameworkItem?.content) {
+      updateFrameworkConfig(frameworkItem.content);
+    }
+
+    const codeItems = data.filter((item) => item?.type !== "framework");
+    if (codeItems.length) {
+      setEditorsContent(codeItems);
+    }
+
     runCode();
     formatEditorsCode();
   });
