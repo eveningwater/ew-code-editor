@@ -1,16 +1,39 @@
 /**
- * ew-solid-ui 的文档站产物地址。
- * 构建文档站时会额外产出 docs-dist/lib（含 ew-solid-ui / pro / bits / charts），
- * 部署后把此地址改成实际站点即可；本地调试可用 VITE_EW_SOLID_CDN 覆盖。
+ * ew-solid-ui 通过 npm 提供给在线编辑器：
+ * - JS 走 esm.sh（?bundle 打包依赖，external 复用同一份 solid-js / ew-solid-ui）
+ * - CSS 走 jsDelivr 的 dist 产物
+ * 保持 latest：每次发布新版本后编辑器自动生效，无需额外部署静态产物。
  */
-export const ewSolidBase =
-  import.meta.env.VITE_EW_SOLID_CDN ||
-  "https://eveningwater.github.io/ew-solid-ui/lib";
+const ESMBASE = "https://esm.sh";
+const JSDELIVR = "https://cdn.jsdelivr.net/npm";
+const VERSION = "latest";
+
+const bundled = (pkg: string, external: string[]) =>
+  `${ESMBASE}/${pkg}@${VERSION}?bundle&external=${external.join(",")}`;
+
+/** Solid 模板的 import map 映射 */
+export const ewSolidImportMap: Record<string, string> = {
+  "solid-js": "https://esm.sh/solid-js@1.9.5",
+  "solid-js/web": "https://esm.sh/solid-js@1.9.5/web",
+  "ew-solid-ui": bundled("ew-solid-ui", ["solid-js", "solid-js/web"]),
+  "ew-solid-ui/pro": `${ESMBASE}/ew-solid-ui@${VERSION}/pro?bundle&external=solid-js,solid-js/web,ew-solid-ui`,
+  "ew-solid-ui/bits": `${ESMBASE}/ew-solid-ui@${VERSION}/bits?bundle&external=solid-js,solid-js/web`,
+  "ew-solid-ui/charts": `${ESMBASE}/ew-solid-ui@${VERSION}/charts?bundle&external=solid-js,solid-js/web,echarts`,
+  "ew-solid-pro": bundled("ew-solid-pro", ["solid-js", "solid-js/web", "ew-solid-ui"]),
+  "ew-solid-bits": bundled("ew-solid-bits", ["solid-js", "solid-js/web"]),
+  "ew-solid-charts": bundled("ew-solid-charts", [
+    "solid-js",
+    "solid-js/web",
+    "echarts",
+  ]),
+  echarts: "https://esm.sh/echarts@6",
+  "echarts/": "https://esm.sh/echarts@6/",
+};
 
 /** Solid 预览需要额外注入的样式（令牌 + 各扩展包） */
 export const ewSolidStyles = [
-  `${ewSolidBase}/styles.css`,
-  `${ewSolidBase}/pro/pro.css`,
-  `${ewSolidBase}/bits/bits.css`,
-  `${ewSolidBase}/charts/charts.css`,
+  `${JSDELIVR}/ew-solid-ui@${VERSION}/dist/styles.css`,
+  `${JSDELIVR}/ew-solid-pro@${VERSION}/dist/pro.css`,
+  `${JSDELIVR}/ew-solid-bits@${VERSION}/dist/bits.css`,
+  `${JSDELIVR}/ew-solid-charts@${VERSION}/dist/charts.css`,
 ];
