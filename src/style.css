@@ -6,6 +6,7 @@
 
 /* ===== 主题色变量（可被 theme-manager.ts 动态覆写） ===== */
 :root {
+  /* Brand */
   --brand: #4caf50;
   --brand-hover: #45a049;
   --brand-soft: rgba(76, 175, 80, 0.12);
@@ -13,14 +14,54 @@
   --brand-text: #2e7d32;
   --brand-item-bg: #f0f7f0;
   --brand-item-border: #c8e6c9;
+
+  /* Surface — 深浅色感知 */
+  --surface-bg: #ffffff;
+  --surface-bg-alt: #fafafa;
+  --surface-bg-subtle: #f5f5f5;
+  --panel-bg: #ffffff;
+  --btn-bg: #ffffff;
+  --btn-bg-hover: #f0f0f0;
+
+  /* Text */
+  --text-primary: #333333;
+  --text-secondary: #666666;
+  --text-muted: #999999;
+
+  /* Border */
+  --border: #e5e5e5;
+  --border-strong: #d0d0d0;
+  --border-subtle: #e0e0e0;
+
+  /* Shadow */
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
-html[data-theme-mode="dark"] {
+html[data-theme-mode="dark"],
+body[data-theme="vs-dark"],
+body[data-theme="hc-black"] {
   --brand-soft: rgba(76, 175, 80, 0.2);
   --brand-ring: rgba(76, 175, 80, 0.3);
-}
 
-/* Monaco 高对比度模式沿用亮色品牌色，但对比度本身由 Monaco 内部处理 */
+  --surface-bg: #252526;
+  --surface-bg-alt: #1e1e1e;
+  --surface-bg-subtle: #3a3a3a;
+  --panel-bg: #1e1e1e;
+  --btn-bg: #2d2d2d;
+  --btn-bg-hover: #3a3a3a;
+
+  --text-primary: #eeeeee;
+  --text-secondary: #aaaaaa;
+  --text-muted: #777777;
+
+  --border: #333333;
+  --border-strong: #505050;
+  --border-subtle: #3a3a3a;
+
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
 
 html,
 body {
@@ -33,8 +74,8 @@ body {
     -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu,
     Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
   line-height: 1.6;
-  color: #333;
-  background-color: #f5f5f5;
+  color: var(--text-primary);
+  background-color: var(--surface-bg-subtle);
   height: 100vh;
   overflow: hidden;
 }
@@ -46,12 +87,7 @@ body[data-embed="true"] {
   overflow: hidden;
 }
 
-body[data-theme="vs-dark"],
-body[data-theme="hc-black"] {
-  color: #eee;
-  background-color: #1e1e1e;
-}
-
+/* 深浅色切换不再需要单独的 color / background 覆写——已由 :root 变量统一 */
 body[data-theme="vs-dark"][data-embed="true"],
 body[data-theme="hc-black"][data-embed="true"] {
   background-color: transparent;
@@ -78,18 +114,14 @@ header {
   justify-content: space-between;
   align-items: center;
   padding: 0 14px;
-  background-color: #fff;
-  border-bottom: 1px solid #e5e5e5;
+  background-color: var(--surface-bg);
+  border-bottom: 1px solid var(--border);
   height: 48px;
   flex-shrink: 0;
   gap: 12px;
 }
 
-body[data-theme="vs-dark"] header,
-body[data-theme="hc-black"] header {
-  background-color: #252526;
-  border-bottom-color: #333;
-}
+/* 深浅色 header 不再需要单独规则 */
 
 .logo {
   font-size: 1.1rem;
@@ -121,7 +153,7 @@ body[data-theme="hc-black"] header {
   gap: 6px;
   padding-right: 8px;
   margin-right: 2px;
-  border-right: 1px solid #e5e5e5;
+  border-right: 1px solid var(--border);
   flex-shrink: 0;
 }
 
@@ -131,10 +163,7 @@ body[data-theme="hc-black"] header {
   margin-right: 0;
 }
 
-body[data-theme="vs-dark"] .controls .btn-group,
-body[data-theme="hc-black"] .controls .btn-group {
-  border-right-color: #3a3a3a;
-}
+/* 深浅色 btn-group 分隔线不再需要单独规则 */
 
 .controls .btn-group.primary-group {
   border-right: 2px solid var(--brand);
@@ -150,9 +179,9 @@ body[data-theme="hc-black"] .controls .btn-group.primary-group {
 /* ===== 按钮 ===== */
 .btn {
   padding: 6px 12px;
-  border: 1px solid #e0e0e0;
-  background-color: #fff;
-  color: #333;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--btn-bg);
+  color: var(--text-primary);
   border-radius: 6px;
   cursor: pointer;
   font-size: 13px;
@@ -167,22 +196,9 @@ body[data-theme="hc-black"] .controls .btn-group.primary-group {
   flex-shrink: 0;
 }
 
-body[data-theme="vs-dark"] .btn,
-body[data-theme="hc-black"] .btn {
-  background-color: #2d2d2d;
-  color: #ddd;
-  border-color: #3a3a3a;
-}
-
 .btn:hover {
-  background-color: #f5f5f5;
-  border-color: #d0d0d0;
-}
-
-body[data-theme="vs-dark"] .btn:hover,
-body[data-theme="hc-black"] .btn:hover {
-  background-color: #3a3a3a;
-  border-color: #505050;
+  background-color: var(--btn-bg-hover);
+  border-color: var(--border-strong);
 }
 
 .btn:active {
@@ -224,8 +240,8 @@ main {
 /* 选项卡样式 */
 .tabs {
   display: flex;
-  background-color: #fafafa;
-  border-bottom: 1px solid #e5e5e5;
+  background-color: var(--surface-bg-alt);
+  border-bottom: 1px solid var(--border);
   padding: 0 8px;
   gap: 2px;
   flex-shrink: 0;
@@ -233,18 +249,12 @@ main {
   align-items: flex-end;
 }
 
-body[data-theme="vs-dark"] .tabs,
-body[data-theme="hc-black"] .tabs {
-  background-color: #252526;
-  border-bottom-color: #333;
-}
-
 .tab-btn {
   padding: 6px 16px;
   border: none;
   border-bottom: 2px solid transparent;
   background-color: transparent;
-  color: #666;
+  color: var(--text-secondary);
   cursor: pointer;
   font-size: 13px;
   font-weight: 500;
@@ -257,20 +267,9 @@ body[data-theme="hc-black"] .tabs {
   margin-bottom: -1px;
 }
 
-body[data-theme="vs-dark"] .tab-btn,
-body[data-theme="hc-black"] .tab-btn {
-  color: #aaa;
-}
-
 .tab-btn:hover {
-  color: #333;
-  background-color: rgba(0, 0, 0, 0.04);
-}
-
-body[data-theme="vs-dark"] .tab-btn:hover,
-body[data-theme="hc-black"] .tab-btn:hover {
-  color: #eee;
-  background-color: rgba(255, 255, 255, 0.04);
+  color: var(--text-primary);
+  background-color: var(--surface-bg-subtle);
 }
 
 .tab-btn.active {
@@ -319,34 +318,21 @@ main.preview-bottom {
 
 #preview-container {
   height: 100%;
-  background-color: #fff;
-  border-left: 1px solid #e5e5e5;
-}
-
-body[data-theme="vs-dark"] #preview-container,
-body[data-theme="hc-black"] #preview-container {
-  background-color: #1e1e1e;
-  border-left-color: #333;
+  background-color: var(--panel-bg);
+  border-left: 1px solid var(--border);
 }
 
 main.vertical #preview-container,
 main.preview-bottom #preview-container {
   border-left: none;
-  border-top: 1px solid #e5e5e5;
-}
-
-body[data-theme="vs-dark"] main.vertical #preview-container,
-body[data-theme="hc-black"] main.vertical #preview-container,
-body[data-theme="vs-dark"] main.preview-bottom #preview-container,
-body[data-theme="hc-black"] main.preview-bottom #preview-container {
-  border-top-color: #333;
+  border-top: 1px solid var(--border);
 }
 
 #preview-frame {
   width: 100%;
   height: 100%;
   border: none;
-  background-color: white;
+  background-color: var(--panel-bg);
   display: block;
 }
 
@@ -389,18 +375,11 @@ body[data-theme="hc-black"] main.preview-bottom #preview-container {
   min-width: 160px;
   padding: 6px 0;
   margin: 0;
-  background-color: #fff;
-  border: 1px solid #e5e5e5;
+  background-color: var(--surface-bg);
+  border: 1px solid var(--border);
   border-radius: 6px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  box-shadow: var(--shadow-md);
   overflow: hidden;
-}
-
-body[data-theme="vs-dark"] .dropdown-menu,
-body[data-theme="hc-black"] .dropdown-menu {
-  background-color: #2d2d2d;
-  border-color: #3a3a3a;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
 }
 
 .dropdown-menu.show {
@@ -422,26 +401,15 @@ body[data-theme="hc-black"] .dropdown-menu {
 .dropdown-menu a {
   display: block;
   padding: 8px 16px;
-  color: #333;
+  color: var(--text-primary);
   text-decoration: none;
   white-space: nowrap;
   font-size: 13px;
   transition: background-color 0.1s;
 }
 
-body[data-theme="vs-dark"] .dropdown-menu a,
-body[data-theme="hc-black"] .dropdown-menu a {
-  color: #ddd;
-}
-
 .dropdown-menu a:hover {
-  background-color: #f0f0f0;
-  color: var(--brand);
-}
-
-body[data-theme="vs-dark"] .dropdown-menu a:hover,
-body[data-theme="hc-black"] .dropdown-menu a:hover {
-  background-color: #3a3a3a;
+  background-color: var(--surface-bg-subtle);
   color: var(--brand);
 }
 
@@ -693,6 +661,32 @@ body[data-theme="hc-black"] .dependency-item {
   .controls .btn:not(.primary):not(.dropdown-toggle) span {
     display: none;
   }
+}
+
+/* ===== Custom Color Trigger（header 里的小色盒） ===== */
+.custom-color-box {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--brand);
+  border: 1px solid var(--border-strong);
+  cursor: pointer;
+  flex-shrink: 0;
+  margin: 0 4px;
+  position: relative;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.custom-color-box:hover {
+  transform: scale(1.1);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.custom-color-box:active {
+  transform: scale(0.95);
 }
 
 /* ===== Select 插件适配 ===== */

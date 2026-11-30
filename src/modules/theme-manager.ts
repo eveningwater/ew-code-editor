@@ -46,7 +46,7 @@ function darken(hex: string, factor = 0.92): string {
 }
 
 /**
- * 基于主色应用全套 CSS 变量
+ * 基于主色应用全套 CSS 变量 + Monaco 编辑器主题
  * 用 utils.setStyle 批量写入，比逐个 setProperty 更干净
  */
 export function applyThemeColor(brand: string) {
@@ -67,8 +67,59 @@ export function applyThemeColor(brand: string) {
   // ew-responsive-store 自动持久化
   brandColor.setValue(brand);
 
+  // 同步 Monaco 编辑器主题（把 brand 色注入到编辑器的高亮/选中/搜索背景）
+  applyMonacoBrand(brand);
+
   // 通知 select-manager（自定义事件，避免循环依赖）
   window.dispatchEvent(new CustomEvent("editor:brand-changed", { detail: brand }));
+}
+
+/**
+ * 给 Monaco 编辑器注入 brand 色相关的配色项。
+ * Monaco 内置主题（vs / vs-dark / hc-black）不会读我们的 CSS 变量，
+ * 所以必须 defineTheme 注册一套自定义主题再 setTheme。
+ */
+function applyMonacoBrand(brand: string) {
+  const monaco = (window as any).monaco;
+  if (!monaco?.editor) return;
+
+  const dark = isDarkTheme();
+  // 从 brand 派生 Monaco 要用的颜色
+  const brandSoft = colorHexToRgba(brand, dark ? 0.25 : 0.15);
+  const brandSelection = colorHexToRgba(brand, dark ? 0.35 : 0.22);
+  const brandFindMatch = colorHexToRgba(brand, dark ? 0.3 : 0.2);
+  const brandHighlight = colorHexToRgba(brand, dark ? 0.2 : 0.12);
+
+  const baseTheme = dark ? "vs-dark" : "vs";
+  const customThemeName = `vs-brand-${brand.replace("#", "")}`;
+
+  try {
+    // 如果已注册就跳过 defineTheme（Monaco 不允许重复注册同名主题）
+    monaco.editor.defineTheme(customThemeName, {
+      base: baseTheme,
+      inherit: true,
+      rules: [],
+      colors: {
+        // 选中高亮背景
+        "editor.selectionBackground": brandSelection,
+        "editor.selectionHighlightBackground": brandSoft,
+        // 当前行高亮
+        "editor.lineHighlightBackground": brandHighlight,
+        "editor.lineHighlightBorder": colorHexToRgba(brand, 0.4),
+        // 搜索匹配
+        "editor.findMatchBackground": brandFindMatch,
+        "editor.findMatchHighlightBackground": brandSoft,
+        // 链接/引用
+        "editorLink.activeForeground": brand,
+        // 选中单词高亮
+        "editor.wordHighlightBackground": brandSoft,
+        "editor.wordHighlightStrongBackground": brandSelection,
+      },
+    });
+    monaco.editor.setTheme(customThemeName);
+  } catch {
+    // defineTheme 已注册过或 Monaco 还没 ready，忽略
+  }
 }
 
 /**

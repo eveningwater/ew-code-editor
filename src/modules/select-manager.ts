@@ -1,17 +1,16 @@
 /**
  * Select 插件统一管理：framework / theme / layout / language 四个 Select
- * Theme Select 内含 Custom Color 选项，点击时打开 ew-color-picker
+ * Theme Select 内含 Custom Color 选项，点击时在 dropdown 底部内嵌 ew-color-picker
  *
- * 注意：@ew-color-picker/select 在 appendTo: body 后，dropdown 被 teleport
- * 脱离 container，Select 内部 handleDropdownClick 用 event.target.closest
- * 找不到 option（可能被 close-on-outside-click 或 pointerdown 提前拦截），
- * 导致 onChange 不触发。patchDropdownClick 用 capture 阶段绑定绕过这个坑。
+ * @ew-color-picker/select ≥ 2.0.19 已修复 appendTo: body 后的 outside-click bug
+ * （handleDocumentMousedown 现在同时检查 container.contains 和 dropdown.contains），
+ * 也修复了 handleDropdownClick 找不到 option 的问题，无需再 patch。
  */
 import { Select, type SelectOption } from "@ew-color-picker/select";
+import ewColorPicker from "ew-color-picker";
 import { translations } from "../const";
 import { getConfig, updateTheme, updateLayout, updateLanguage, updateFrameworkConfig } from "./config-manager";
-import { reapplyThemeColor, openThemePicker } from "./theme-manager";
-import { useStorage } from "ew-responsive-store";
+import { reapplyThemeColor, closeThemePicker } from "./theme-manager";
 
 type Lang = "en" | "zh";
 
@@ -19,12 +18,10 @@ let frameworkSelect: Select | null = null;
 let themeSelect: Select | null = null;
 let layoutSelect: Select | null = null;
 let languageSelect: Select | null = null;
-
-const brandColor = useStorage<string>("editor-brand-color", "#4caf50", { parse: "auto" });
+let mountedPicker: ewColorPicker | null = null;
 
 function makeItems(lang: Lang) {
   const t = translations[lang] || {};
-  const currentBrand = brandColor.value || "#4caf50";
   return {
     framework: [
       { label: "TypeScript", value: "typescript" },
@@ -42,7 +39,7 @@ function makeItems(lang: Lang) {
       { label: t.light || "Light", value: "vs" },
       { label: t.dark || "Dark", value: "vs-dark" },
       { label: t.highContrast || "High Contrast", value: "hc-black" },
-      { label: `🎨 Custom Color (${currentBrand})`, value: "custom" },
+      { label: `🎨 ${t.customColor || "Custom Color"}`, value: "custom" },
     ] as SelectOption[],
     layout: [
       { label: t.horizontal || "Horizontal", value: "horizontal" },
@@ -57,94 +54,65 @@ function makeItems(lang: Lang) {
   };
 }
 
-function bindBrandChangeEvent() {
-  window.addEventListener("editor:brand-changed", (e) => {
-    const brand = (e as CustomEvent).detail;
-    themeSelect?.updateOption("custom", {
-      label: `🎨 Custom Color (${brand})`,
-    });
-  });
-}
-
 /**
- * 绕过 Select 内部 close-on-outside-click 的竞态：
- * 监听 pointerdown 而不是 click。Select 内部的 outside-click 一般
- * 绑在 click 上，pointerdown 先触发，此时 dropdown 还在 DOM 里，
- * 所以 e.target.closest('[data-select-index]') 一定能找到 option。
+ * 把 color picker 直接插到 Theme Select dropdown 底部
  */
-function bindGlobalOptionClick() {
-  if ((document as any).__ewSelectBound) return;
-  (document as any).__ewSelectBound = true;
+function mountPickerInThemeDropdown() {
+  closeThemePicker();
+  if (!themeSelect) return;
+  const selAny = themeSelect as any;
+  const dropdown = selAny.dropdown;
+  if (!dropdown) return;
 
-  const callbacks: Record<number, (v: string | number) => void> = {
-    0: (v) => updateFrameworkConfig(String(v)),
-    1: (v) => {
-      const value = String(v);
-      if (value === "custom") {
-        const trigger = document.querySelector<HTMLElement>("#theme-select .ew-select__trigger");
-        if (trigger) openThemePicker(trigger);
-        setTimeout(() => {
-          themeSelect?.setValue(document.body.getAttribute("data-theme") || "vs", false);
-        }, 50);
-        return;
-      }
-      updateTheme(value);
-      setTimeout(reapplyThemeColor, 50);
-    },
-    2: (v) => updateLayout(String(v)),
-    3: (v) => {
-      const newLang = String(v) as Lang;
-      updateLanguage(newLang);
-      const newItems = makeItems(newLang);
-      frameworkSelect?.setItems(newItems.framework);
-      themeSelect?.setItems(newItems.theme);
-      layoutSelect?.setItems(newItems.layout);
-    },
-  };
-
-  const handler = (e: Event) => {
-    const optEl = (e.target as HTMLElement).closest("[data-select-index]");
-    if (!optEl) return;
-    // pointerdown 和 mousedown 都会触发，用 flag 防重复
-    if ((optEl as HTMLElement).dataset._handled === "1") return;
-    (optEl as HTMLElement).dataset._handled = "1";
-    setTimeout(() => {
-      delete (optEl as HTMLElement).dataset._handled;
-    }, 300);
-
-    e.stopPropagation();
-    e.preventDefault();
-
-    const idx = Number(optEl.getAttribute("data-select-index"));
-    const maps = [frameworkSelect, themeSelect, layoutSelect, languageSelect];
-    for (let i = 0; i < maps.length; i++) {
-      const sel = maps[i];
-      if (!sel) continue;
-      const selAny = sel as any;
-      const optionNodes = selAny.optionNodes;
-      if (optionNodes && optionNodes.includes(optEl)) {
-        const item = selAny.items?.[idx];
-        if (!item || item.disabled) return;
-        selAny.currentValue = item.value;
-        selAny.updateDisplayValue?.();
-        selAny.updateOptionStates?.();
-        selAny.close?.();
-        callbacks[i]?.(item.value);
-        return;
-      }
+  let mount = dropdown.querySelector("#ew-select-picker-mount") as HTMLElement | null;
+  if (mount) {
+    mount.style.display = mount.style.display === "none" ? "" : "none";
+    if (mount.style.display === "none") {
+      mountedPicker?.destroy();
+      mountedPicker = null;
     }
-  };
+    return;
+  }
 
-  document.addEventListener("pointerdown", handler as EventListener, true);
-  // 只监听 pointerdown（覆盖鼠标/触摸/笔），mousedown/click 让 Select 内部自己处理
+  mount = document.createElement("div");
+  mount.id = "ew-select-picker-mount";
+  dropdown.appendChild(mount);
+
+  const current =
+    localStorage.getItem("editor-brand-color") ||
+    getComputedStyle(document.documentElement).getPropertyValue("--brand").trim() ||
+    "#4caf50";
+
+  mountedPicker = new ewColorPicker({
+    el: mount,
+    defaultColor: current,
+    predefineColor: [
+      "#4caf50", "#2196f3", "#f44336", "#ff9800",
+      "#9c27b0", "#00bcd4", "#607d8b", "#e91e63",
+    ],
+    showCopyColor: false,
+    sure: () => {
+      selAny.close?.();
+      setTimeout(() => {
+        mountedPicker?.destroy();
+        mountedPicker = null;
+        mount?.remove();
+      }, 200);
+    },
+    clear: () => {
+      selAny.close?.();
+      setTimeout(() => {
+        mountedPicker?.destroy();
+        mountedPicker = null;
+        mount?.remove();
+      }, 200);
+    },
+  });
 }
 
 export function initSelects(lang: Lang) {
   const { framework, theme, layout, language } = makeItems(lang);
   const config = getConfig();
-
-  // document 级委托只绑一次
-  bindGlobalOptionClick();
 
   if (!frameworkSelect) {
     frameworkSelect = new Select({
@@ -153,6 +121,7 @@ export function initSelects(lang: Lang) {
       size: "default",
       className: "ew-code-editor-select",
       appendTo: document.body,
+      onChange: (val) => updateFrameworkConfig(String(val)),
     });
     frameworkSelect.mount("#framework-select");
   } else {
@@ -167,9 +136,17 @@ export function initSelects(lang: Lang) {
       size: "default",
       className: "ew-code-editor-select",
       appendTo: document.body,
+      onChange: (val) => {
+        const value = String(val);
+        if (value === "custom") {
+          mountPickerInThemeDropdown();
+          return;
+        }
+        updateTheme(value);
+        setTimeout(reapplyThemeColor, 50);
+      },
     });
     themeSelect.mount("#theme-select");
-    bindBrandChangeEvent();
   } else {
     themeSelect.setItems(theme);
     themeSelect.setValue(config.theme, false);
@@ -182,6 +159,7 @@ export function initSelects(lang: Lang) {
       size: "default",
       className: "ew-code-editor-select",
       appendTo: document.body,
+      onChange: (val) => updateLayout(String(val)),
     });
     layoutSelect.mount("#layout-select");
   } else {
@@ -196,6 +174,14 @@ export function initSelects(lang: Lang) {
       size: "default",
       className: "ew-code-editor-select",
       appendTo: document.body,
+      onChange: (val) => {
+        const newLang = String(val) as Lang;
+        updateLanguage(newLang);
+        const newItems = makeItems(newLang);
+        frameworkSelect?.setItems(newItems.framework);
+        themeSelect?.setItems(newItems.theme);
+        layoutSelect?.setItems(newItems.layout);
+      },
     });
     languageSelect.mount("#language-select");
   } else {

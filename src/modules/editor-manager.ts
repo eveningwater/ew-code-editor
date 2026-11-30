@@ -1,4 +1,6 @@
 import * as monaco from "monaco-editor";
+// 暴露给 theme-manager 等模块（不循环 import）
+(window as any).monaco = monaco;
 import { format } from "prettier";
 import * as prettierPluginBabel from "prettier/plugins/babel";
 import * as htmlParser from "prettier/parser-html";
