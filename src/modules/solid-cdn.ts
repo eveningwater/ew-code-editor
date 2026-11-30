@@ -1,12 +1,12 @@
 /**
  * ew-solid-ui 通过 npm 提供给在线编辑器：
  * - JS 走 esm.sh（?bundle 打包依赖，external 复用同一份 solid-js / ew-solid-ui）
- * - CSS 走 jsDelivr 的 dist 产物
- * 保持 latest：每次发布新版本后编辑器自动生效，无需额外部署静态产物。
+ * - CSS 走 unpkg 的 dist 产物
+ * 版本固定在 VERSION，发版后同步修改即可；也可用 VITE_EW_SOLID_VERSION 覆盖。
  */
 const ESMBASE = "https://esm.sh";
-const JSDELIVR = "https://cdn.jsdelivr.net/npm";
-const VERSION = "latest";
+const UNPKG = "https://unpkg.com";
+const VERSION = import.meta.env.VITE_EW_SOLID_VERSION || "0.0.1";
 
 const bundled = (pkg: string, external: string[]) =>
   `${ESMBASE}/${pkg}@${VERSION}?bundle&external=${external.join(",")}`;
@@ -32,8 +32,8 @@ export const ewSolidImportMap: Record<string, string> = {
 
 /** Solid 预览需要额外注入的样式（令牌 + 各扩展包） */
 export const ewSolidStyles = [
-  `${JSDELIVR}/ew-solid-ui@${VERSION}/dist/styles.css`,
-  `${JSDELIVR}/ew-solid-pro@${VERSION}/dist/pro.css`,
-  `${JSDELIVR}/ew-solid-bits@${VERSION}/dist/bits.css`,
-  `${JSDELIVR}/ew-solid-charts@${VERSION}/dist/charts.css`,
+  `${UNPKG}/ew-solid-ui@${VERSION}/dist/styles.css`,
+  `${UNPKG}/ew-solid-pro@${VERSION}/dist/pro.css`,
+  `${UNPKG}/ew-solid-bits@${VERSION}/dist/bits.css`,
+  `${UNPKG}/ew-solid-charts@${VERSION}/dist/charts.css`,
 ];
