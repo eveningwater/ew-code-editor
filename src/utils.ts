@@ -4,6 +4,8 @@ import {
   getDependencyImportMap,
   getCurrentFramework,
 } from "./modules/framework-manager";
+import { compileSolid, isSolidFramework } from "./modules/solid-compiler";
+import { ewSolidStyles } from "./modules/solid-cdn";
 
 /**
  * 检测代码是否包含 ES 模块语法（静态 import/export）
@@ -73,6 +75,16 @@ export const generateCombinedCode = (html: string, css: string, js: string) => {
     }
   });
 
+  // Solid 预览引入组件库样式（令牌 + pro / bits / charts）
+  if (isSolidFramework(currentFramework)) {
+    ewSolidStyles.forEach((href) => {
+      const linkElement = doc.createElement("link");
+      linkElement.rel = "stylesheet";
+      linkElement.href = href;
+      doc.head.appendChild(linkElement);
+    });
+  }
+
   // 添加CSS
   if (css.trim()) {
     const styleElement = doc.createElement("style");
@@ -84,8 +96,21 @@ export const generateCombinedCode = (html: string, css: string, js: string) => {
   if (js.trim()) {
     const scriptElement = doc.createElement("script");
 
-    // 对于TypeScript相关框架，添加类型声明和编译配置
-    if (currentFramework.includes("ts") || currentFramework === "typescript") {
+    // Solid：先用 babel-preset-solid 编译，再以模块执行（import 由 import map 解析）
+    if (isSolidFramework(currentFramework)) {
+      try {
+        scriptElement.type = "module";
+        scriptElement.textContent = compileSolid(js);
+      } catch (error) {
+        scriptElement.textContent = `
+          document.body.innerHTML = '<pre style="color:#c0392b;white-space:pre-wrap;padding:16px"></pre>';
+          document.body.firstElementChild.textContent = ${JSON.stringify(
+            `Solid 编译失败：${error instanceof Error ? error.message : String(error)}`
+          )};
+        `;
+      }
+      doc.body.appendChild(scriptElement);
+    } else if (currentFramework.includes("ts") || currentFramework === "typescript") {
       // 添加TypeScript编译选项
       const tsConfigScript = doc.createElement("script");
       tsConfigScript.textContent = `

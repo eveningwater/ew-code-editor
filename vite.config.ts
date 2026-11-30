@@ -3,6 +3,15 @@ import { resolve } from "path";
 
 export default defineConfig({
   base: "./",
+  define: {
+    // 浏览器环境下 polyfill Node.js 的 process 全局变量
+    // 某些 npm 包内部会引用 process.env.NODE_ENV 等属性
+    process: {
+      env: {
+        NODE_ENV: JSON.stringify(process.env.NODE_ENV ?? "development"),
+      },
+    },
+  },
   resolve: {
     alias: {
       // 为Monaco编辑器的worker文件提供别名

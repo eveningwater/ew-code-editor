@@ -2,6 +2,7 @@
  * 框架管理模块
  */
 import { defaultTemplates, frameworkCDNs } from "../const";
+import { ewSolidBase } from "./solid-cdn";
 import { ewConfirm } from "../plugins/modal";
 import { $, $$, showLoading, hideLoading } from "../utils";
 import { setEditorsContent } from "./editor-manager";
@@ -23,6 +24,8 @@ const defaultDependencies: Record<string, string[]> = {
   vue3: [],
   "vue-ts": [],
   "vue3-ts": [],
+  solid: [],
+  "solid-ts": [],
 };
 
 /**
@@ -288,6 +291,19 @@ export function getDependencyImportMap(): Record<string, string> {
   // vue3 模板使用 import 语法，需要框架自身的 ESM 映射
   if (currentFramework === "vue3" || currentFramework === "vue3-ts") {
     importMap["vue"] = "https://esm.sh/vue@3.3.4";
+  }
+
+  // Solid 无 UMD，统一走 ESM；组件库指向文档站托管的 dist 产物
+  if (currentFramework === "solid" || currentFramework === "solid-ts") {
+    importMap["solid-js"] = "https://esm.sh/solid-js@1.9.5";
+    importMap["solid-js/web"] = "https://esm.sh/solid-js@1.9.5/web";
+    importMap["ew-solid-ui"] = `${ewSolidBase}/index.mjs`;
+    importMap["ew-solid-ui/pro"] = `${ewSolidBase}/pro.mjs`;
+    importMap["ew-solid-ui/bits"] = `${ewSolidBase}/bits.mjs`;
+    importMap["ew-solid-ui/charts"] = `${ewSolidBase}/charts.mjs`;
+    importMap["ew-solid-pro"] = `${ewSolidBase}/pro/index.mjs`;
+    importMap["ew-solid-bits"] = `${ewSolidBase}/bits/index.mjs`;
+    importMap["ew-solid-charts"] = `${ewSolidBase}/charts/index.mjs`;
   }
 
   const deps = installedDependencies[currentFramework] || [];

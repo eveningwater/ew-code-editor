@@ -19,6 +19,8 @@ export const pageTemplate = ` <div class="container">
             <a href="#" data-framework="vue3">Vue 3</a>
             <a href="#" data-framework="vue-ts">Vue 2 TypeScript</a>
             <a href="#" data-framework="vue3-ts">Vue 3 TypeScript</a>
+            <a href="#" data-framework="solid">Solid</a>
+            <a href="#" data-framework="solid-ts">Solid TypeScript</a>
           </div>
         </div>
         <div class="dropdown" id="theme-dropdown">

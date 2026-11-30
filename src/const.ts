@@ -541,6 +541,92 @@ const App = {
 
 createApp(App).mount('#app');`,
   },
+  solid: {
+    html: `<div id="root"></div>`,
+    css: `body {
+    margin: 0;
+    padding: 20px;
+    background-color: #f6f4ef;
+  }
+
+  .app {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 24px;
+    background-color: #fffdf8;
+    border: 1px solid #e5ded2;
+    border-radius: 12px;
+  }
+
+  h1 {
+    margin-top: 0;
+    color: #33261c;
+  }`,
+    js: `import { createSignal } from 'solid-js'
+import { render } from 'solid-js/web'
+import { Button, InputField } from 'ew-solid-ui'
+
+const App = () => {
+  const [name, setName] = createSignal('Solid')
+  const [count, setCount] = createSignal(0)
+
+  return (
+    <div class="app">
+      <h1>Hello, {name()}!</h1>
+      <InputField label="Name" value={name()} onInput={setName} />
+      <p>You clicked {count()} times</p>
+      <Button variant="primary" onClick={() => setCount(count() + 1)}>
+        Click me
+      </Button>
+    </div>
+  )
+}
+
+render(() => <App />, document.getElementById('root'))`,
+  },
+  "solid-ts": {
+    html: `<div id="root"></div>`,
+    css: `body {
+    margin: 0;
+    padding: 20px;
+    background-color: #f6f4ef;
+  }
+
+  .app {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 24px;
+    background-color: #fffdf8;
+    border: 1px solid #e5ded2;
+    border-radius: 12px;
+  }
+
+  h1 {
+    margin-top: 0;
+    color: #33261c;
+  }`,
+    js: `import { createSignal } from 'solid-js'
+import { render } from 'solid-js/web'
+import { Button, InputField } from 'ew-solid-ui'
+
+const App = () => {
+  const [name, setName] = createSignal('Solid')
+  const [count, setCount] = createSignal(0)
+
+  return (
+    <div class="app">
+      <h1>Hello, {name()}!</h1>
+      <InputField label="Name" value={name()} onInput={setName} />
+      <p>You clicked {count()} times</p>
+      <Button variant="primary" onClick={() => setCount(count() + 1)}>
+        Click me
+      </Button>
+    </div>
+  )
+}
+
+render(() => <App />, document.getElementById('root'))`,
+  },
 };
 
 // 默认代码 - 使用vanilla模板
@@ -571,6 +657,8 @@ export const frameworkCDNs = {
   ],
   typescript: ["https://cdn.jsdelivr.net/npm/typescript@5.6.3/lib/typescript.js"],
   vanilla: [],
+  solid: [],
+  "solid-ts": [],
 };
 
 export const baseEditorOptions = {

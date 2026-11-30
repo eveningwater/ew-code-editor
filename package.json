@@ -11,6 +11,9 @@
     "release": "gh-pages -d dist"
   },
   "devDependencies": {
+    "@babel/standalone": "^8.1.4",
+    "@types/babel__standalone": "^7.1.9",
+    "babel-preset-solid": "^1.9.19",
     "typescript": "~5.7.2",
     "vite": "^6.2.0"
   },
