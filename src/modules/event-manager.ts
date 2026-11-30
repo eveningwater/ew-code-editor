@@ -1,28 +1,13 @@
 /**
  * 事件管理模块
  */
-import { $, $$ } from "../utils";
+import { $ } from "../utils";
 import { runCode, downloadCode, openInNewWindow } from "./preview-manager";
 import { formatEditorsCode, notifyEditorLayoutChange, showTypeScriptErrors } from "./editor-manager";
-import { initLayout } from "./layout-manager";
-import {
-  closeAllDropdowns,
-  setupDropdownInteractions,
-  setupPreviewFrameListeners,
-  setupTabSwitching,
-  updateUILanguage,
-} from "./ui-manager";
-import {
-  getConfig,
-  updateLanguage,
-  updateLayout,
-  updateTheme,
-  updateFrameworkConfig,
-} from "./config-manager";
-import {
-  setupFrameworkEvents,
-  showDependencyManager,
-} from "./framework-manager";
+import { setupPreviewFrameListeners, setupTabSwitching } from "./ui-manager";
+import { setupFrameworkEvents, showDependencyManager } from "./framework-manager";
+import { openThemePicker } from "./theme-manager";
+import { updateFrameworkConfig } from "./config-manager";
 
 /**
  * 设置所有事件监听器
@@ -32,9 +17,6 @@ export function setupEventListeners() {
   setupTabSwitching((tab) => {
     notifyEditorLayoutChange(tab);
   });
-
-  // 设置下拉菜单交互
-  setupDropdownInteractions();
 
   // 设置预览框事件监听
   setupPreviewFrameListeners();
@@ -60,64 +42,9 @@ export function setupEventListeners() {
   // 添加依赖按钮 - 显示依赖管理面板
   $("#add-dependency-btn")?.addEventListener("click", showDependencyManager);
 
-  // 主题切换
-  $$("a[data-theme]").forEach((item) => {
-    item.addEventListener("click", (e) => {
-      e.preventDefault();
-      const theme = (e.currentTarget as HTMLElement).getAttribute("data-theme");
-      if (theme) {
-        updateTheme(theme);
-      }
-      // 关闭下拉菜单
-      closeAllDropdowns();
-    });
-  });
-
-  // 布局切换
-  $$("a[data-layout]").forEach((item) => {
-    item.addEventListener("click", (e) => {
-      e.preventDefault();
-      const layout = (e.currentTarget as HTMLElement).getAttribute(
-        "data-layout"
-      );
-      if (layout) {
-        updateLayout(layout);
-        initLayout(layout as any);
-      }
-      // 关闭下拉菜单
-      closeAllDropdowns();
-    });
-  });
-
-  // 语言切换
-  $$("a[data-lang]").forEach((item) => {
-    item.addEventListener("click", (e) => {
-      e.preventDefault();
-      const lang = (e.currentTarget as HTMLElement).getAttribute("data-lang");
-      const config = getConfig();
-      if (lang && lang !== config.language) {
-        updateLanguage(lang);
-        updateUILanguage(lang);
-      }
-      // 关闭下拉菜单
-      closeAllDropdowns();
-    });
-  });
-
-  // 框架切换
-  $$("a[data-framework]").forEach((item) => {
-    item.addEventListener("click", (e) => {
-      e.preventDefault();
-      const framework = (e.currentTarget as HTMLElement).getAttribute(
-        "data-framework"
-      );
-      if (framework) {
-        updateFrameworkConfig(framework);
-        formatEditorsCode();
-      }
-      // 关闭下拉菜单
-      closeAllDropdowns();
-    });
+  // Custom Color 按钮（emoji 色标）——打开 ew-color-picker
+  $("#custom-theme-btn")?.addEventListener("click", (e) => {
+    openThemePicker(e.currentTarget as HTMLElement);
   });
 
   // 接收外部消息

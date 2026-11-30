@@ -4,6 +4,30 @@
   padding: 0;
 }
 
+/* ===== 主题色变量（可被 theme-manager.ts 动态覆写） ===== */
+:root {
+  --brand: #4caf50;
+  --brand-hover: #45a049;
+  --brand-soft: rgba(76, 175, 80, 0.12);
+  --brand-ring: rgba(76, 175, 80, 0.18);
+  --brand-text: #2e7d32;
+  --brand-item-bg: #f0f7f0;
+  --brand-item-border: #c8e6c9;
+}
+
+html[data-theme-mode="dark"] {
+  --brand-soft: rgba(76, 175, 80, 0.2);
+  --brand-ring: rgba(76, 175, 80, 0.3);
+}
+
+/* Monaco 高对比度模式沿用亮色品牌色，但对比度本身由 Monaco 内部处理 */
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+}
+
 body {
   font-family:
     -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu,
@@ -15,10 +39,22 @@ body {
   overflow: hidden;
 }
 
+/* ===== 嵌入模式：被 iframe / 卡片容器包裹时，改为撑满父级 ===== */
+body[data-embed="true"] {
+  height: 100%;
+  background-color: transparent;
+  overflow: hidden;
+}
+
 body[data-theme="vs-dark"],
 body[data-theme="hc-black"] {
   color: #eee;
   background-color: #1e1e1e;
+}
+
+body[data-theme="vs-dark"][data-embed="true"],
+body[data-theme="hc-black"][data-embed="true"] {
+  background-color: transparent;
 }
 
 .container {
@@ -29,14 +65,24 @@ body[data-theme="hc-black"] {
   overflow: hidden;
 }
 
+body[data-embed="true"] .container {
+  height: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* ===== 顶部导航栏 ===== */
 header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0.5rem 1rem;
+  padding: 0 14px;
   background-color: #fff;
-  border-bottom: 1px solid #ddd;
-  height: 60px;
+  border-bottom: 1px solid #e5e5e5;
+  height: 48px;
+  flex-shrink: 0;
+  gap: 12px;
 }
 
 body[data-theme="vs-dark"] header,
@@ -46,65 +92,145 @@ body[data-theme="hc-black"] header {
 }
 
 .logo {
-  font-size: 1.5rem;
-  font-weight: bold;
-  color: #4caf50;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--brand);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
+/* 按钮组：用细竖线分隔不同功能区 */
 .controls {
   display: flex;
-  gap: 0.5rem;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  flex: 1;
+  justify-content: flex-end;
+  scrollbar-width: none;
 }
 
+.controls::-webkit-scrollbar {
+  display: none;
+}
+
+.controls .btn-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: 8px;
+  margin-right: 2px;
+  border-right: 1px solid #e5e5e5;
+  flex-shrink: 0;
+}
+
+.controls .btn-group:last-child {
+  border-right: none;
+  padding-right: 0;
+  margin-right: 0;
+}
+
+body[data-theme="vs-dark"] .controls .btn-group,
+body[data-theme="hc-black"] .controls .btn-group {
+  border-right-color: #3a3a3a;
+}
+
+.controls .btn-group.primary-group {
+  border-right: 2px solid var(--brand);
+  padding-right: 10px;
+  margin-right: 4px;
+}
+
+body[data-theme="vs-dark"] .controls .btn-group.primary-group,
+body[data-theme="hc-black"] .controls .btn-group.primary-group {
+  border-right-color: var(--brand);
+}
+
+/* ===== 按钮 ===== */
 .btn {
-  padding: 0.5rem 1rem;
-  border: 1px solid #ddd;
+  padding: 6px 12px;
+  border: 1px solid #e0e0e0;
   background-color: #fff;
   color: #333;
-  border-radius: 4px;
+  border-radius: 6px;
   cursor: pointer;
-  font-size: 0.9rem;
-  transition: all 0.2s;
+  font-size: 13px;
+  line-height: 1.4;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    box-shadow 0.15s;
+  white-space: nowrap;
+  font-family: inherit;
+  flex-shrink: 0;
 }
 
 body[data-theme="vs-dark"] .btn,
 body[data-theme="hc-black"] .btn {
-  background-color: #333;
-  color: #eee;
-  border-color: #555;
+  background-color: #2d2d2d;
+  color: #ddd;
+  border-color: #3a3a3a;
 }
 
 .btn:hover {
   background-color: #f5f5f5;
+  border-color: #d0d0d0;
 }
 
 body[data-theme="vs-dark"] .btn:hover,
 body[data-theme="hc-black"] .btn:hover {
-  background-color: #444;
+  background-color: #3a3a3a;
+  border-color: #505050;
+}
+
+.btn:active {
+  transform: translateY(1px);
 }
 
 .btn.primary {
-  background-color: #4caf50;
-  color: white;
-  border-color: #4caf50;
+  background-color: var(--brand);
+  color: #fff;
+  border-color: var(--brand);
 }
 
 .btn.primary:hover {
-  background-color: #45a049;
+  background-color: var(--brand-hover);
+  border-color: var(--brand-hover);
 }
 
+.btn.dropdown-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.btn.dropdown-toggle::after {
+  content: "▾";
+  font-size: 10px;
+  opacity: 0.6;
+  margin-left: 2px;
+}
+
+/* ===== 主体布局 ===== */
 main {
   flex: 1;
   display: flex;
   overflow: hidden;
+  min-height: 0;
 }
 
 /* 选项卡样式 */
 .tabs {
   display: flex;
-  background-color: #f5f5f5;
-  border-bottom: 1px solid #ddd;
-  padding: 0 0.5rem;
+  background-color: #fafafa;
+  border-bottom: 1px solid #e5e5e5;
+  padding: 0 8px;
+  gap: 2px;
+  flex-shrink: 0;
+  height: 38px;
+  align-items: flex-end;
 }
 
 body[data-theme="vs-dark"] .tabs,
@@ -114,62 +240,52 @@ body[data-theme="hc-black"] .tabs {
 }
 
 .tab-btn {
-  padding: 0.5rem 1rem;
-  border: 1px solid #ddd;
-  border-bottom: none;
-  background-color: #eee;
-  color: #333;
+  padding: 6px 16px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background-color: transparent;
+  color: #666;
   cursor: pointer;
-  margin-right: 0.25rem;
-  border-top-left-radius: 4px;
-  border-top-right-radius: 4px;
+  font-size: 13px;
+  font-weight: 500;
   position: relative;
-  top: 1px;
+  font-family: inherit;
+  transition:
+    color 0.15s,
+    border-color 0.15s,
+    background-color 0.15s;
+  margin-bottom: -1px;
 }
 
 body[data-theme="vs-dark"] .tab-btn,
 body[data-theme="hc-black"] .tab-btn {
-  background-color: #2d2d2d;
-  color: #ccc;
-  border-color: #333;
+  color: #aaa;
+}
+
+.tab-btn:hover {
+  color: #333;
+  background-color: rgba(0, 0, 0, 0.04);
+}
+
+body[data-theme="vs-dark"] .tab-btn:hover,
+body[data-theme="hc-black"] .tab-btn:hover {
+  color: #eee;
+  background-color: rgba(255, 255, 255, 0.04);
 }
 
 .tab-btn.active {
-  background-color: #fff;
-  border-bottom-color: #fff;
-  color: #4caf50;
-  font-weight: bold;
-}
-
-body[data-theme="vs-dark"] .tab-btn.active,
-body[data-theme="hc-black"] .tab-btn.active {
-  background-color: #1e1e1e;
-  border-bottom-color: #1e1e1e;
-  color: #4caf50;
-}
-
-.editor-pane {
-  display: none;
-  height: calc(100% - 41px);
-}
-
-.editor-pane.active {
-  display: block;
+  color: var(--brand);
+  border-bottom-color: var(--brand);
+  font-weight: 600;
 }
 
 /* Layout styles */
-main.horizontal {
-  flex-direction: row;
-}
-
-main.vertical {
-  flex-direction: column;
-}
-
+main.horizontal,
 main.preview-right {
   flex-direction: row;
 }
 
+main.vertical,
 main.preview-bottom {
   flex-direction: column;
 }
@@ -181,16 +297,49 @@ main.preview-bottom {
 
 #editor-container {
   height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+#html-editor,
+#css-editor,
+#js-editor {
+  flex: 1;
+  overflow: hidden;
+}
+
+.editor-pane {
+  display: none;
+  height: calc(100% - 38px);
+}
+
+.editor-pane.active {
+  display: block;
 }
 
 #preview-container {
   height: 100%;
   background-color: #fff;
+  border-left: 1px solid #e5e5e5;
 }
 
 body[data-theme="vs-dark"] #preview-container,
 body[data-theme="hc-black"] #preview-container {
   background-color: #1e1e1e;
+  border-left-color: #333;
+}
+
+main.vertical #preview-container,
+main.preview-bottom #preview-container {
+  border-left: none;
+  border-top: 1px solid #e5e5e5;
+}
+
+body[data-theme="vs-dark"] main.vertical #preview-container,
+body[data-theme="hc-black"] main.vertical #preview-container,
+body[data-theme="vs-dark"] main.preview-bottom #preview-container,
+body[data-theme="hc-black"] main.preview-bottom #preview-container {
+  border-top-color: #333;
 }
 
 #preview-frame {
@@ -198,27 +347,30 @@ body[data-theme="hc-black"] #preview-container {
   height: 100%;
   border: none;
   background-color: white;
+  display: block;
 }
 
 /* Split.js gutter styles */
 .gutter {
-  background-color: #eee;
+  background-color: transparent;
   background-repeat: no-repeat;
   background-position: 50%;
+  transition: background-color 0.15s;
 }
 
-body[data-theme="vs-dark"] .gutter,
-body[data-theme="hc-black"] .gutter {
-  background-color: #333;
+.gutter:hover {
+  background-color: var(--brand);
 }
 
 .gutter.gutter-horizontal {
   cursor: col-resize;
+  width: 3px !important;
   background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAeCAYAAADkftS9AAAAIklEQVQoU2M4c+bMfxAGAgYYmwGrIIiDjrELjpo5aiZeMwF+yNnOs5KSvgAAAABJRU5ErkJggg==");
 }
 
 .gutter.gutter-vertical {
   cursor: row-resize;
+  height: 3px !important;
   background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAFAQMAAABo7865AAAABlBMVEVHcEzMzMzyAv2sAAAAAXRSTlMAQObYZgAAABBJREFUeF5jOAMEEAIEEFwAn3kMwcB6I2AAAAAASUVORK5CYII=");
 }
 
@@ -230,50 +382,67 @@ body[data-theme="hc-black"] .gutter {
 
 .dropdown-menu {
   position: absolute;
-  top: 100%;
+  top: calc(100% + 6px);
   right: 0;
   z-index: 1000;
   display: none;
   min-width: 160px;
-  padding: 0.5rem 0;
-  margin: 0.125rem 0 0;
+  padding: 6px 0;
+  margin: 0;
   background-color: #fff;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+  border: 1px solid #e5e5e5;
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
 }
 
 body[data-theme="vs-dark"] .dropdown-menu,
 body[data-theme="hc-black"] .dropdown-menu {
-  background-color: #252526;
-  border-color: #333;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+  background-color: #2d2d2d;
+  border-color: #3a3a3a;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
 }
 
 .dropdown-menu.show {
   display: block;
+  animation: fadeInMenu 0.12s ease-out;
+}
+
+@keyframes fadeInMenu {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .dropdown-menu a {
   display: block;
-  padding: 0.5rem 1rem;
+  padding: 8px 16px;
   color: #333;
   text-decoration: none;
   white-space: nowrap;
+  font-size: 13px;
+  transition: background-color 0.1s;
 }
 
 body[data-theme="vs-dark"] .dropdown-menu a,
 body[data-theme="hc-black"] .dropdown-menu a {
-  color: #eee;
+  color: #ddd;
 }
 
 .dropdown-menu a:hover {
-  background-color: #f5f5f5;
+  background-color: #f0f0f0;
+  color: var(--brand);
 }
 
 body[data-theme="vs-dark"] .dropdown-menu a:hover,
 body[data-theme="hc-black"] .dropdown-menu a:hover {
-  background-color: #333;
+  background-color: #3a3a3a;
+  color: var(--brand);
 }
 
 /* Loading Spinner */
@@ -283,7 +452,8 @@ body[data-theme="hc-black"] .dropdown-menu a:hover {
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: rgba(255, 255, 255, 0.8);
+  background-color: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(2px);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -291,13 +461,13 @@ body[data-theme="hc-black"] .dropdown-menu a:hover {
   opacity: 0;
   visibility: hidden;
   transition:
-    opacity 0.3s,
-    visibility 0.3s;
+    opacity 0.25s,
+    visibility 0.25s;
 }
 
 body[data-theme="vs-dark"] .loading-overlay,
 body[data-theme="hc-black"] .loading-overlay {
-  background-color: rgba(30, 30, 30, 0.8);
+  background-color: rgba(30, 30, 30, 0.7);
 }
 
 .loading-overlay.active {
@@ -306,12 +476,12 @@ body[data-theme="hc-black"] .loading-overlay {
 }
 
 .loading-spinner {
-  width: 50px;
-  height: 50px;
-  border: 5px solid #f3f3f3;
-  border-top: 5px solid #4caf50;
+  width: 32px;
+  height: 32px;
+  border: 3px solid #e0e0e0;
+  border-top: 3px solid var(--brand);
   border-radius: 50%;
-  animation: spin 1s linear infinite;
+  animation: spin 0.8s linear infinite;
 }
 
 @keyframes spin {
@@ -323,35 +493,15 @@ body[data-theme="hc-black"] .loading-overlay {
   }
 }
 
-/* Responsive adjustments */
-@media (max-width: 768px) {
-  .controls {
-    flex-wrap: wrap;
-  }
-
-  header {
-    height: auto;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.5rem;
-    padding: 0.5rem;
-  }
-
-  .controls {
-    width: 100%;
-    justify-content: flex-start;
-  }
-}
-
-/* 依赖管理面板样式 */
+/* ===== 依赖管理面板 ===== */
 .dependency-panel {
   position: absolute;
   bottom: 0;
   left: 0;
   width: 100%;
   background-color: #fff;
-  border-top: 1px solid #ddd;
-  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+  border-top: 1px solid #e5e5e5;
+  box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.08);
   z-index: 100;
   display: none;
   height: 200px;
@@ -363,19 +513,30 @@ body[data-theme="vs-dark"] .dependency-panel,
 body[data-theme="hc-black"] .dependency-panel {
   background-color: #252526;
   border-top-color: #333;
-  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.3);
 }
 
 .dependency-panel.show {
   display: flex;
+  animation: slideUp 0.2s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
 }
 
 .dependency-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px;
-  border-bottom: 1px solid #ddd;
+  padding: 10px 14px;
+  border-bottom: 1px solid #e5e5e5;
+  gap: 10px;
+  flex-shrink: 0;
 }
 
 body[data-theme="vs-dark"] .dependency-header,
@@ -385,12 +546,19 @@ body[data-theme="hc-black"] .dependency-header {
 
 .dependency-header h3 {
   margin: 0;
-  font-size: 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--brand);
+}
+
+.dependency-header .btn {
+  padding: 4px 10px;
+  font-size: 12px;
 }
 
 .dependency-content {
   flex: 1;
-  padding: 10px;
+  padding: 12px 14px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -398,18 +566,34 @@ body[data-theme="hc-black"] .dependency-header {
 }
 
 #dependency-input {
-  padding: 8px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  font-size: 14px;
+  padding: 8px 12px;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  font-size: 13px;
   width: 100%;
+  font-family: inherit;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+#dependency-input:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-ring);
 }
 
 body[data-theme="vs-dark"] #dependency-input,
 body[data-theme="hc-black"] #dependency-input {
-  background-color: #333;
+  background-color: #2d2d2d;
   color: #eee;
-  border-color: #555;
+  border-color: #3a3a3a;
+}
+
+body[data-theme="vs-dark"] #dependency-input:focus,
+body[data-theme="hc-black"] #dependency-input:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-ring);
 }
 
 #dependency-list {
@@ -419,29 +603,190 @@ body[data-theme="hc-black"] #dependency-input {
 }
 
 .dependency-item {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 5px 10px;
-  background-color: #f0f0f0;
-  border-radius: 4px;
-  font-size: 14px;
+  gap: 6px;
+  padding: 4px 10px;
+  background-color: var(--brand-item-bg);
+  border-radius: 12px;
+  font-size: 12px;
+  color: var(--brand-text);
+  border: 1px solid var(--brand-item-border);
 }
 
 body[data-theme="vs-dark"] .dependency-item,
 body[data-theme="hc-black"] .dependency-item {
-  background-color: #333;
+  background-color: var(--brand-soft);
+  color: var(--brand);
+  border-color: var(--brand-ring);
 }
 
 .dependency-item .remove-btn {
   cursor: pointer;
   color: #ff5252;
   font-weight: bold;
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: background-color 0.15s;
 }
 
-/* 响应式调整 */
+.dependency-item .remove-btn:hover {
+  background-color: rgba(255, 82, 82, 0.15);
+}
+
+/* ===== 响应式 ===== */
 @media (max-width: 768px) {
-  .dependency-panel {
-    height: 250px;
+  header {
+    height: auto;
+    flex-wrap: wrap;
+    padding: 8px 10px;
+    gap: 8px;
   }
+
+  .logo {
+    font-size: 1rem;
+  }
+
+  .controls {
+    flex: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .controls .btn-group {
+    flex-wrap: wrap;
+    border-right: none;
+    padding-right: 0;
+    margin-right: 0;
+    padding-bottom: 4px;
+    margin-bottom: 2px;
+    border-bottom: 1px solid #e5e5e5;
+  }
+
+  body[data-theme="vs-dark"] .controls .btn-group,
+  body[data-theme="hc-black"] .controls .btn-group {
+    border-bottom-color: #3a3a3a;
+  }
+
+  .btn {
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+
+  .tab-btn {
+    padding: 5px 12px;
+    font-size: 12px;
+  }
+
+  .dependency-panel {
+    height: 260px;
+  }
+}
+
+/* 超窄屏：收起按钮文字仅显示主操作 */
+@media (max-width: 480px) {
+  .controls .btn:not(.primary):not(.dropdown-toggle) span {
+    display: none;
+  }
+}
+
+/* ===== Select 插件适配 ===== */
+.ew-code-editor-select {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.ew-code-editor-select .ew-select {
+  height: 32px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background: #fff;
+  font-size: 13px;
+  font-family: inherit;
+  color: #333;
+  cursor: pointer;
+  min-width: 120px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ew-code-editor-select .ew-select:hover {
+  border-color: var(--brand);
+}
+
+.ew-code-editor-select .ew-select.is-open {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 2px var(--brand-ring);
+}
+
+.ew-code-editor-select .ew-select__caret {
+  color: #999;
+  font-size: 10px;
+}
+
+/* dropdown */
+.ew-code-editor-select .ew-select__dropdown {
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  border: 1px solid #eee;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.ew-code-editor-select .ew-select__option {
+  padding: 6px 12px;
+  font-size: 13px;
+  border: none;
+  cursor: pointer;
+  color: #333;
+}
+
+.ew-code-editor-select .ew-select__option.is-selected {
+  background-color: var(--brand-soft);
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.ew-code-editor-select .ew-select__option.is-hovering {
+  background-color: var(--brand-soft);
+}
+
+/* 深色主题 */
+body[data-theme="vs-dark"] .ew-code-editor-select .ew-select,
+body[data-theme="hc-black"] .ew-code-editor-select .ew-select {
+  background: #2d2d2d;
+  border-color: #3a3a3a;
+  color: #eee;
+}
+
+body[data-theme="vs-dark"] .ew-code-editor-select .ew-select__dropdown,
+body[data-theme="hc-black"] .ew-code-editor-select .ew-select__dropdown {
+  background: #2d2d2d;
+  border-color: #3a3a3a;
+}
+
+body[data-theme="vs-dark"] .ew-code-editor-select .ew-select__option,
+body[data-theme="hc-black"] .ew-code-editor-select .ew-select__option {
+  color: #eee;
+}
+
+/* Custom Color 按钮对齐 Select */
+#custom-theme-btn {
+  height: 32px;
+  min-width: 32px;
+  padding: 0 10px;
+  font-size: 14px;
+}
+
+body[data-theme="hc-black"] #custom-theme-btn {
+  border-color: #ddd;
 }

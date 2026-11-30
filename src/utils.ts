@@ -1,4 +1,16 @@
 import {
+  $ as $ew,
+  on as onEw,
+  off as offEw,
+  createByTemplate,
+  insertNode as insertNodeEw,
+  isObject as isObjectEw,
+  isString as isStringEw,
+  isBoolean as isBooleanEw,
+  colorHexToRgba,
+  getContrastColor,
+} from "@ew-color-picker/utils";
+import {
   getFrameworkCDNs,
   getDependencyCDNs,
   getDependencyImportMap,
@@ -6,6 +18,59 @@ import {
 } from "./modules/framework-manager";
 import { compileSolid, isSolidFramework } from "./modules/solid-compiler";
 import { ewSolidStyles } from "./modules/solid-cdn";
+
+/* ========== 以下是 @ew-color-picker/utils 的重导出 / shim ========== */
+
+/** $ 选择器（项目保留泛型签名） */
+export const $ = <T extends HTMLElement>(
+  selector: string,
+  el: Document | HTMLElement = document
+) => $ew<T>(selector, el);
+
+/** $$ 选择器（返回空数组更友好） */
+export const $$ = <T extends HTMLElement, U extends Document | HTMLElement>(
+  selector: string,
+  el?: U
+) => {
+  const list = (el || document).querySelectorAll<T>(selector);
+  return list;
+};
+
+/** addClass：项目用 rest，utils 用 string | string[]，shim 一次 */
+export const addClass = (el: HTMLElement, ...classNames: string[]) => {
+  el.classList.add(...classNames);
+};
+
+/** removeClass：同上 shim */
+export const removeClass = (el: HTMLElement, ...classNames: string[]) => {
+  el.classList.remove(...classNames);
+};
+
+/** createElement 走 utils.createByTemplate，别名导出 */
+export const createElement = (temp: string) => createByTemplate(temp);
+
+export const insertNode = (
+  el: HTMLElement,
+  node: Node,
+  oldNode?: Node
+) => insertNodeEw(el, node, oldNode);
+
+export const isObject = (value: unknown): value is Record<string, any> =>
+  isObjectEw(value);
+export const isString = (value: unknown): value is string => isStringEw(value);
+export const isBoolean = (value: any): value is boolean => isBooleanEw(value);
+export const handleClassName = (className?: string, status?: boolean) => {
+  // utils 版本只接收 className，status 布尔开关语义保持
+  const condition = typeof status === "boolean" ? status : !!className;
+  return condition ? ` ${className}` : "";
+};
+
+export const on = onEw;
+export const off = offEw;
+
+/** 颜色换算：供 theme-manager 使用 */
+export { colorHexToRgba, getContrastColor };
+
 
 /**
  * 检测代码是否包含 ES 模块语法（静态 import/export）
@@ -186,22 +251,6 @@ export const generateCombinedCode = (html: string, css: string, js: string) => {
   return "<!DOCTYPE html>\n" + doc.documentElement.outerHTML;
 };
 
-export const $ = <T extends HTMLElement>(
-  selector: string,
-  el: Document | HTMLElement = document
-) => el.querySelector<T>(selector);
-
-export const $$ = <T extends HTMLElement, U extends Document | HTMLElement>(
-  selector: string,
-  el?: U
-) => {
-  const elements = (el || document).querySelectorAll<T>(selector);
-  if (!elements.length) {
-    return [];
-  }
-  return elements;
-};
-
 export const createWorkerUrl = (path: string, url = import.meta.url) =>
   new URL(path, url).href;
 
@@ -252,58 +301,6 @@ export const hideLoading = (elementId?: string) => {
         loadingElement.classList.remove("active");
       }
     });
-  }
-};
-
-export const on = (
-  element: HTMLElement | Document | Element | Window,
-  type: string,
-  handler: EventListenerOrEventListenerObject,
-  useCapture = false
-) => {
-  if (element && type && handler) {
-    element.addEventListener(type, handler, useCapture);
-  }
-};
-export const off = (
-  element: HTMLElement | Document | Element | Window,
-  type: string,
-  handler: EventListenerOrEventListenerObject,
-  useCapture = false
-) => {
-  if (element && type && handler) {
-    element.removeEventListener(type, handler, useCapture);
-  }
-};
-
-export const addClass = (el: HTMLElement, ...className: string[]) => {
-  return el.classList.add(...className);
-};
-export const removeClass = (el: HTMLElement, ...className: string[]) => {
-  return el.classList.remove(...className);
-};
-
-export const isObject = (value: unknown): value is Record<string, any> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
-export const isString = (value: unknown): value is string =>
-  typeof value === "string";
-export const isBoolean = (value: any): value is boolean =>
-  typeof value === "boolean";
-export const handleClassName = (className?: string, status?: boolean) => {
-  const condition = isBoolean(status)
-    ? status
-    : isString(className) && className;
-  return condition ? ` ${className}` : "";
-};
-
-export const createElement = (temp: string) =>
-  document.createRange().createContextualFragment(temp);
-
-export const insertNode = (el: HTMLElement, node: Node, oldNode: Node) => {
-  if (oldNode && el?.contains(oldNode)) {
-    el.replaceChild(node, oldNode);
-  } else {
-    el?.appendChild(node);
   }
 };
 

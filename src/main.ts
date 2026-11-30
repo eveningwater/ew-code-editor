@@ -1,4 +1,5 @@
 import "./style.css";
+import "@ew-color-picker/style/dist/all.css";
 import { $ } from "./utils";
 import { createElement } from "./utils";
 import { pageTemplate } from "./page-template";
@@ -10,11 +11,20 @@ import { getConfig } from "./modules/config-manager";
 import { runCode } from "./modules/preview-manager";
 import { updateFramework } from "./modules/framework-manager";
 import { logger } from "./utils";
+import { initTheme } from "./modules/theme-manager";
+import { initSelects } from "./modules/select-manager";
+type Lang = "en" | "zh";
 
 /**
  * 初始化应用
  */
 async function init() {
+  // 检测嵌入模式：被 iframe 包裹 或 URL 带 ?embed=true
+  const urlParams = new URLSearchParams(window.location.search);
+  const isEmbed =
+    window.parent !== window.self || urlParams.get("embed") === "true";
+  document.body.setAttribute("data-embed", isEmbed ? "true" : "false");
+
   // 创建DOM结构
   const app = $("#app")!;
   app.appendChild(createElement(pageTemplate));
@@ -24,6 +34,9 @@ async function init() {
 
   // 创建编辑器
   await createEditors(config.theme);
+
+  // 初始化 Select 插件（framework / theme / layout / language）
+  initSelects((config.language || "en") as Lang);
 
   // 初始化布局
   initLayout(config.layout as LayoutType);
@@ -36,6 +49,9 @@ async function init() {
 
   // 设置初始主题
   document.body.setAttribute("data-theme", config.theme);
+
+  // 恢复自定义主色（如果有），否则用默认
+  initTheme();
 
   // 设置初始框架
   updateFramework("vanilla");

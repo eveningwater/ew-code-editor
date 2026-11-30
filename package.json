@@ -21,6 +21,8 @@
   "dependencies": {
     "@types/node": "^22.13.14",
     "@types/prettier": "^3.0.0",
+    "ew-color-picker": "^2.0.18",
+    "ew-responsive-store": "^0.0.5",
     "gh-pages": "^6.3.0",
     "monaco-editor": "^0.52.2",
     "prettier": "^3.5.3",

@@ -2,50 +2,24 @@ export const pageTemplate = ` <div class="container">
     <header>
       <div class="logo">CodeEditor</div>
       <div class="controls">
-        <button id="run-btn" class="btn primary">Run</button>
-        <button id="format-btn" class="btn">Format</button>
-        <button id="ts-check-btn" class="btn">TS Check</button>
-        <button id="download-btn" class="btn">Download</button>
-        <button id="new-window-btn" class="btn">New Window</button>
-        <button id="add-dependency-btn" class="btn">Dependencies</button>
-        <div class="dropdown" id="framework-dropdown">
-          <button class="btn dropdown-toggle">Framework</button>
-          <div class="dropdown-menu">
-            <a href="#" data-framework="vanilla">Vanilla</a>
-            <a href="#" data-framework="typescript">TypeScript</a>
-            <a href="#" data-framework="react">React</a>
-            <a href="#" data-framework="react-ts">React TypeScript</a>
-            <a href="#" data-framework="vue">Vue 2</a>
-            <a href="#" data-framework="vue3">Vue 3</a>
-            <a href="#" data-framework="vue-ts">Vue 2 TypeScript</a>
-            <a href="#" data-framework="vue3-ts">Vue 3 TypeScript</a>
-            <a href="#" data-framework="solid">Solid</a>
-            <a href="#" data-framework="solid-ts">Solid TypeScript</a>
-          </div>
+        <div class="btn-group primary-group">
+          <button id="run-btn" class="btn primary">Run</button>
         </div>
-        <div class="dropdown" id="theme-dropdown">
-          <button class="btn dropdown-toggle">Theme</button>
-          <div class="dropdown-menu">
-            <a href="#" data-theme="vs">Light</a>
-            <a href="#" data-theme="vs-dark">Dark</a>
-            <a href="#" data-theme="hc-black">High Contrast</a>
-          </div>
+        <div class="btn-group">
+          <button id="format-btn" class="btn">Format</button>
+          <button id="ts-check-btn" class="btn">TS Check</button>
         </div>
-        <div class="dropdown" id="layout-dropdown">
-          <button class="btn dropdown-toggle">Layout</button>
-          <div class="dropdown-menu">
-            <a href="#" data-layout="horizontal">Horizontal</a>
-            <a href="#" data-layout="vertical">Vertical</a>
-            <a href="#" data-layout="preview-right">Preview Right</a>
-            <a href="#" data-layout="preview-bottom">Preview Bottom</a>
-          </div>
+        <div class="btn-group">
+          <button id="download-btn" class="btn">Download</button>
+          <button id="new-window-btn" class="btn">New Window</button>
+          <button id="add-dependency-btn" class="btn">Dependencies</button>
         </div>
-        <div class="dropdown" id="language-dropdown">
-          <button class="btn dropdown-toggle">Language</button>
-          <div class="dropdown-menu">
-            <a href="#" data-lang="en">English</a>
-            <a href="#" data-lang="zh">中文</a>
-          </div>
+        <div class="btn-group">
+          <div id="framework-select"></div>
+          <div id="theme-select"></div>
+          <button id="custom-theme-btn" class="btn" title="Custom Color">🎨</button>
+          <div id="layout-select"></div>
+          <div id="language-select"></div>
         </div>
       </div>
     </header>
