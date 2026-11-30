@@ -6,7 +6,7 @@
  */
 const ESMBASE = "https://esm.sh";
 const UNPKG = "https://unpkg.com";
-const VERSION = import.meta.env.VITE_EW_SOLID_VERSION || "0.0.1";
+const VERSION = import.meta.env.VITE_EW_SOLID_VERSION || "0.0.2";
 // 与 ew-solid-ui 构建时使用的 solid-js 版本保持一致（低版本缺少 setStyleProperty 等导出）
 const SOLID_VERSION = "1.9.20";
 
