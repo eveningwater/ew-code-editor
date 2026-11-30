@@ -89,7 +89,6 @@ function applyMonacoBrand(brand: string) {
   const brandSoft = colorHexToRgba(brand, dark ? 0.25 : 0.15);
   const brandSelection = colorHexToRgba(brand, dark ? 0.35 : 0.22);
   const brandFindMatch = colorHexToRgba(brand, dark ? 0.3 : 0.2);
-  const brandHighlight = colorHexToRgba(brand, dark ? 0.2 : 0.12);
 
   const baseTheme = dark ? "vs-dark" : "vs";
   const customThemeName = `vs-brand-${brand.replace("#", "")}`;
@@ -106,9 +105,9 @@ function applyMonacoBrand(brand: string) {
         // 选中高亮背景
         "editor.selectionBackground": brandSelection,
         "editor.selectionHighlightBackground": brandSoft,
-        // 当前行高亮
-        // "editor.lineHighlightBackground": brandHighlight,
-        // "editor.lineHighlightBorder": colorHexToRgba(brand, 0.4),
+        // 当前行高亮：用户选择不覆盖，保留 Monaco 默认
+        // "editor.lineHighlightBackground": ...,
+        // "editor.lineHighlightBorder": ...,
         // 搜索匹配
         "editor.findMatchBackground": brandFindMatch,
         "editor.findMatchHighlightBackground": brandSoft,
