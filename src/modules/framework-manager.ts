@@ -4,7 +4,7 @@
 import { defaultTemplates, frameworkCDNs } from "../const";
 import { ewSolidImportMap } from "./solid-cdn";
 import { ewConfirm } from "../plugins/modal";
-import { $, $$, showLoading, hideLoading } from "../utils";
+import { $, showLoading, hideLoading } from "../utils";
 import { setEditorsContent } from "./editor-manager";
 import { runCode } from "./preview-manager";
 
@@ -111,24 +111,6 @@ export function updateFramework(framework: string) {
         }, 1000);
       }
     }, 200);
-  });
-
-  // 更新UI
-  updateFrameworkUI();
-}
-
-/**
- * 更新框架UI
- */
-function updateFrameworkUI() {
-  // 更新框架选择下拉菜单
-  $$("a[data-framework]").forEach((item) => {
-    const framework = item.getAttribute("data-framework");
-    if (framework === currentFramework) {
-      item.classList.add("active");
-    } else {
-      item.classList.remove("active");
-    }
   });
 }
 

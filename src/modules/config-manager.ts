@@ -18,16 +18,29 @@ const defaultConfig: EditorConfig = {
   theme: "vs-dark",
   layout: "horizontal",
   language: "zh",
-  framework: "vanilla",
+  framework: "typescript",
 };
 
+// 配置存储版本号：加新默认值后递增，让旧用户自动迁移
+const STORAGE_VERSION = "v2";
+
+/** 加载配置：版本号不对就强制用新默认值 */
+function loadConfig(): EditorConfig {
+  const storedVersion = localStorage.getItem("editor-config-version");
+  if (storedVersion !== STORAGE_VERSION) {
+    localStorage.setItem("editor-config-version", STORAGE_VERSION);
+    return { ...defaultConfig };
+  }
+  return {
+    ...defaultConfig,
+    language: localStorage.getItem("editor-language") || defaultConfig.language,
+    framework: localStorage.getItem("editor-framework") || defaultConfig.framework,
+    // 注意：theme / layout 不持久化，每次刷新用默认
+  };
+}
+
 // 当前配置
-let currentConfig: EditorConfig = {
-  ...defaultConfig,
-  language: localStorage.getItem("editor-language") || defaultConfig.language,
-  framework:
-    localStorage.getItem("editor-framework") || defaultConfig.framework,
-};
+let currentConfig: EditorConfig = loadConfig();
 
 /**
  * 获取当前配置

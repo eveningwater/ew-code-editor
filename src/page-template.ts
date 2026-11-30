@@ -17,7 +17,6 @@ export const pageTemplate = ` <div class="container">
         <div class="btn-group">
           <div id="framework-select"></div>
           <div id="theme-select"></div>
-          <button id="custom-theme-btn" class="btn" title="Custom Color">🎨</button>
           <div id="layout-select"></div>
           <div id="language-select"></div>
         </div>

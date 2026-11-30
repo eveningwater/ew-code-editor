@@ -6,7 +6,6 @@ import { runCode, downloadCode, openInNewWindow } from "./preview-manager";
 import { formatEditorsCode, notifyEditorLayoutChange, showTypeScriptErrors } from "./editor-manager";
 import { setupPreviewFrameListeners, setupTabSwitching } from "./ui-manager";
 import { setupFrameworkEvents, showDependencyManager } from "./framework-manager";
-import { openThemePicker } from "./theme-manager";
 import { updateFrameworkConfig } from "./config-manager";
 
 /**
@@ -41,11 +40,6 @@ export function setupEventListeners() {
 
   // 添加依赖按钮 - 显示依赖管理面板
   $("#add-dependency-btn")?.addEventListener("click", showDependencyManager);
-
-  // Custom Color 按钮（emoji 色标）——打开 ew-color-picker
-  $("#custom-theme-btn")?.addEventListener("click", (e) => {
-    openThemePicker(e.currentTarget as HTMLElement);
-  });
 
   // 接收外部消息
   window.addEventListener("message", async function (event) {

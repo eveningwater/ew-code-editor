@@ -66,6 +66,9 @@ export function applyThemeColor(brand: string) {
 
   // ew-responsive-store 自动持久化
   brandColor.setValue(brand);
+
+  // 通知 select-manager（自定义事件，避免循环依赖）
+  window.dispatchEvent(new CustomEvent("editor:brand-changed", { detail: brand }));
 }
 
 /**
