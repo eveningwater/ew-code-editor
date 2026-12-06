@@ -371,6 +371,21 @@ export function setEditorsContent(data: Record<string, string>[]) {
 }
 
 /**
+ * 监听三个编辑器的内容变化，返回取消订阅函数
+ * Watch all three editors and return an unsubscribe function
+ */
+export function onEditorsChange(
+  listener: (code: { html: string; css: string; js: string }) => void
+) {
+  const disposables = [htmlEditor, cssEditor, jsEditor]
+    .filter(Boolean)
+    .map((editor) =>
+      editor.onDidChangeModelContent(() => listener(getEditorsCode()))
+    );
+  return () => disposables.forEach((disposable) => disposable.dispose());
+}
+
+/**
  * 格式化所有编辑器的代码
  */
 export async function formatEditorsCode() {

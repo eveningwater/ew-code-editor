@@ -13,6 +13,7 @@ import { updateFramework } from "./modules/framework-manager";
 import { logger } from "./utils";
 import { initTheme } from "./modules/theme-manager";
 import { initSelects } from "./modules/select-manager";
+import { setupEmbedBridge } from "./modules/bridge";
 type Lang = "en" | "zh";
 
 /**
@@ -34,6 +35,9 @@ async function init() {
 
   // 创建编辑器
   await createEditors(config.theme);
+
+  // iframe 嵌入时启用与父窗口的双向同步
+  setupEmbedBridge();
 
   // 初始化 Select 插件（framework / theme / layout / language）
   initSelects((config.language || "en") as Lang);
