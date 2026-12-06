@@ -2,7 +2,7 @@
  * iframe 嵌入桥接：与父窗口通过 postMessage 双向同步代码。
  * Embed bridge: keep code in sync with the parent window through postMessage.
  */
-import { getEditorsCode, onEditorsChange } from "./editor-manager";
+import { getEditorsCode, onEditorsChange, setEditorsReadOnly } from "./editor-manager";
 
 /** 编辑内容变化（子 → 父） */
 const CHANGE = "ew-code-editor:change";
@@ -10,6 +10,8 @@ const CHANGE = "ew-code-editor:change";
 const GET = "ew-code-editor:get";
 /** 返回当前代码（子 → 父） */
 const VALUE = "ew-code-editor:value";
+/** 切换只读（父 → 子） */
+const READONLY = "ew-code-editor:readonly";
 
 let disposeChange: (() => void) | undefined;
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -30,8 +32,13 @@ export function setupEmbedBridge() {
   if (window.parent === window) return;
 
   window.addEventListener("message", (event) => {
-    if (event.data?.type !== GET) return;
-    post({ type: VALUE, files: getEditorsCode() });
+    if (event.data?.type === GET) {
+      post({ type: VALUE, files: getEditorsCode() });
+      return;
+    }
+    if (event.data?.type === READONLY) {
+      setEditorsReadOnly(Boolean(event.data.value));
+    }
   });
 
   disposeChange?.();

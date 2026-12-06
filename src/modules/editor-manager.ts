@@ -386,6 +386,16 @@ export function onEditorsChange(
 }
 
 /**
+ * 切换三个编辑器的只读状态
+ * Toggle read-only state on all three editors
+ */
+export function setEditorsReadOnly(readOnly: boolean) {
+  [htmlEditor, cssEditor, jsEditor].forEach((editor) =>
+    editor?.updateOptions({ readOnly })
+  );
+}
+
+/**
  * 格式化所有编辑器的代码
  */
 export async function formatEditorsCode() {

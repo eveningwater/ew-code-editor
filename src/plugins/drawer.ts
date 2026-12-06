@@ -3,7 +3,7 @@
  * 用法: new ewDrawer({ title, content, width, onClose })
  */
 import { closeIcon } from "../const";
-import { $, addClass, createElement, handleClassName, isString } from "../utils";
+import { addClass, createElement, handleClassName, isString } from "../utils";
 import { insertNode, on, off, removeClass } from "@ew-color-picker/utils";
 
 export interface DrawerOptions {
@@ -20,31 +20,7 @@ export interface DrawerOptions {
 
 export type DrawerInstance = ReturnType<typeof ewDrawer>;
 
-const styleId = "ew-drawer-style";
-
-function injectStyles() {
-  if ($(`#${styleId}`)) return;
-  const style = document.createElement("style");
-  style.id = styleId;
-  style.textContent = `
-.ew-drawer-mask{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:2000;opacity:0;transition:opacity .25s;pointer-events:none}
-.ew-drawer-mask.show{opacity:1;pointer-events:auto}
-.ew-drawer{position:fixed;top:0;bottom:0;z-index:2001;background:var(--surface-bg);box-shadow:-4px 0 16px rgba(0,0,0,.1);display:flex;flex-direction:column;transition:transform .28s cubic-bezier(.4,0,.2,1);will-change:transform}
-.ew-drawer.right{right:0;transform:translateX(100%)}
-.ew-drawer.left{left:0;transform:translateX(-100%)}
-.ew-drawer.right.show,.ew-drawer.left.show{transform:translateX(0)}
-.ew-drawer-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);font-size:16px;font-weight:600;flex-shrink:0;color:var(--text-primary)}
-.ew-drawer-close{width:24px;height:24px;cursor:pointer;opacity:.6;transition:opacity .15s;border:none;background:none;color:var(--text-muted);display:flex;align-items:center;justify-content:center}
-.ew-drawer-close:hover{opacity:1}
-.ew-drawer-body{flex:1;overflow-y:auto;padding:20px;color:var(--text-primary)}
-body[data-theme="vs-dark"] .ew-drawer,body[data-theme="hc-black"] .ew-drawer{background:var(--surface-bg);box-shadow:-4px 0 16px rgba(0,0,0,.5)}
-body[data-theme="vs-dark"] .ew-drawer-header,body[data-theme="hc-black"] .ew-drawer-header{border-color:var(--border);color:var(--text-primary)}
-`;
-  insertNode(document.head, style, $(`#${styleId}`)!);
-}
-
 export function ewDrawer(options: string | DrawerOptions) {
-  injectStyles();
 
   const cfg: DrawerOptions = isString(options)
     ? { content: options as string }
