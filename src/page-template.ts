@@ -46,7 +46,7 @@ export const pageTemplate = ` <div class="container">
         </div>
       </div>
       <div id="preview-container" class="panel">
-        <iframe id="preview-frame"></iframe>
+        <iframe id="preview-frame" title="Preview"></iframe>
         <div id="dependency-manager" class="dependency-panel">
           <div class="dependency-header">
             <h3>Dependencies</h3>
