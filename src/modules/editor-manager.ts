@@ -165,6 +165,105 @@ function configureTypeScript() {
 }
 
 /**
+ * 注册 HTML 标签补全提供器（Monaco standalone 不带 snippet，手动实现）
+ * 输入 div → Tab → <div></div>
+ */
+function registerHtmlCompletionProvider() {
+  if (!editorInstance) return;
+
+  const commonTags = [
+    "div", "span", "p", "a", "img", "ul", "ol", "li", "table", "tr", "td",
+    "th", "form", "input", "button", "label", "select", "textarea",
+    "h1", "h2", "h3", "h4", "h5", "h6", "header", "footer", "nav", "section",
+    "article", "aside", "main", "figure", "figcaption", "video", "audio",
+    "source", "iframe", "br", "hr", "strong", "em", "small", "code", "pre",
+    "blockquote", "cite", "mark", "sub", "sup", "del", "ins",
+  ];
+
+  const commonAttributes = [
+    "class", "id", "href", "src", "alt", "title", "target", "rel",
+    "type", "name", "value", "placeholder", "disabled", "readonly",
+    "checked", "selected", "style", "onclick", "onchange", "oninput",
+  ];
+
+  const provider: monaco.languages.CompletionItemProvider = {
+    provideCompletionItems(model, position) {
+      const lineContent = model.getLineContent(position.lineNumber);
+      const textBefore = lineContent.substring(0, position.column - 1);
+
+      const word = model.getWordUntilPosition(position);
+      const range = new monaco.Range(
+        position.lineNumber,
+        word.startColumn,
+        position.lineNumber,
+        word.endColumn
+      );
+
+      // 场景1：在标签内部输入属性（如 <div cl|）
+      const attrMatch = textBefore.match(/<\w+\s+([\w-]*)$/);
+      if (attrMatch) {
+        const items: monaco.languages.CompletionItem[] = commonAttributes.map((attr) => ({
+          label: attr,
+          kind: monaco.languages.CompletionItemKind.Property,
+          insertText: attr,
+          range,
+        }));
+        return { suggestions: items };
+      }
+
+      // 场景2：输入 < 后跟标签名（如 <di|）
+      const tagMatch = textBefore.match(/<([\w-]*)$/);
+      if (tagMatch) {
+        const items: monaco.languages.CompletionItem[] = commonTags.map((tag) => ({
+          label: tag,
+          kind: monaco.languages.CompletionItemKind.Snippet,
+          insertText: `<${tag}>$0</${tag}>`,
+          insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+          range,
+          detail: "HTML Tag",
+        }));
+        return { suggestions: items };
+      }
+
+      // 场景3：普通文本输入（如 di|）也提供标签补全
+      const items: monaco.languages.CompletionItem[] = commonTags.map((tag) => ({
+        label: tag,
+        kind: monaco.languages.CompletionItemKind.Snippet,
+        insertText: `<${tag}>$0</${tag}>`,
+        insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+        range,
+        detail: "HTML Tag",
+      }));
+      return { suggestions: items };
+    },
+  };
+
+  editorInstance.languages.registerCompletionItemProvider("html", provider);
+  logger.success("HTML completion provider registered");
+}
+
+/**
+ * 配置 HTML / CSS 语言服务
+ */
+function configureHtmlAndCss() {
+  if (!editorInstance) return;
+
+  try {
+    // 注册 HTML 标签补全提供器（Monaco standalone 不带 snippet，手动实现）
+    registerHtmlCompletionProvider();
+
+    // HTML language service 选项
+    editorInstance.languages.html.htmlDefaults.setOptions({
+      suggest: { html: true, attributes: true, value: true },
+    });
+
+    logger.success("HTML/CSS language service configured successfully");
+  } catch (error) {
+    logger.warning("HTML/CSS configuration error:", error);
+  }
+}
+
+/**
  * 安全地配置TypeScript，避免工作器错误
  */
 function safeConfigureTypeScript() {
@@ -269,6 +368,9 @@ export async function createEditors(theme: string) {
     
     // 配置 TypeScript 支持
     safeConfigureTypeScript();
+
+    // 配置 HTML/CSS 语言服务（启用标签补全）
+    configureHtmlAndCss();
     
     // 等待TypeScript配置完成
     await new Promise(resolve => setTimeout(resolve, 100));

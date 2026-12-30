@@ -613,16 +613,18 @@ body[data-theme="hc-black"] .dependency-item {
 }
 
 /* ===== 响应式 ===== */
-@media (max-width: 768px) {
+
+/* 中等屏（600-900px）：header 换行，select 缩小 */
+@media (max-width: 900px) {
   header {
     height: auto;
     flex-wrap: wrap;
     padding: 8px 10px;
-    gap: 8px;
+    gap: 6px;
   }
 
   .logo {
-    font-size: 1rem;
+    font-size: 0.95rem;
   }
 
   .controls {
@@ -639,19 +641,27 @@ body[data-theme="hc-black"] .dependency-item {
     margin-right: 0;
     padding-bottom: 4px;
     margin-bottom: 2px;
-    border-bottom: 1px solid #e5e5e5;
-  }
-
-  body[data-theme="vs-dark"] .controls .btn-group,
-  body[data-theme="hc-black"] .controls .btn-group {
-    border-bottom-color: #3a3a3a;
+    border-bottom: 1px solid var(--border);
   }
 
   .btn {
-    padding: 5px 10px;
+    padding: 4px 8px;
     font-size: 12px;
+    height: 26px;
   }
 
+  /* select 缩小 */
+  .ew-code-editor-select .ew-select__trigger {
+    height: 26px;
+    min-height: 26px;
+    padding: 0 8px;
+    font-size: 12px;
+    min-width: 80px;
+  }
+}
+
+/* 平板（600-768px）：select 进一步缩小 */
+@media (max-width: 768px) {
   .tab-btn {
     padding: 5px 12px;
     font-size: 12px;
@@ -662,10 +672,55 @@ body[data-theme="hc-black"] .dependency-item {
   }
 }
 
-/* 超窄屏：收起按钮文字仅显示主操作 */
+/* 手机（< 600px）：紧凑模式 */
+@media (max-width: 600px) {
+  header {
+    padding: 6px 8px;
+    gap: 4px;
+  }
+
+  .logo {
+    font-size: 0.85rem;
+  }
+
+  .btn {
+    padding: 3px 6px;
+    font-size: 11px;
+    height: 24px;
+  }
+
+  .ew-code-editor-select .ew-select__trigger {
+    height: 24px;
+    min-height: 24px;
+    padding: 0 6px;
+    font-size: 11px;
+    min-width: 70px;
+  }
+
+  .tab-btn {
+    padding: 4px 10px;
+    font-size: 11px;
+  }
+
+  .tabs {
+    height: 32px;
+  }
+
+  .editor-pane {
+    height: calc(100% - 32px);
+  }
+}
+
+/* 超窄屏（< 480px）：收起按钮文字仅显示主操作 */
 @media (max-width: 480px) {
   .controls .btn:not(.primary):not(.dropdown-toggle) span {
     display: none;
+  }
+
+  .controls .btn-group {
+    border-bottom: none;
+    padding-bottom: 0;
+    margin-bottom: 0;
   }
 }
 

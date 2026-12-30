@@ -564,7 +564,6 @@ createApp(App).mount('#app');`,
   }`,
     js: `import { createSignal } from 'solid-js'
 import { render } from 'solid-js/web'
-import { Button, InputField } from 'ew-solid-ui'
 
 const App = () => {
   const [name, setName] = createSignal('Solid')
@@ -573,11 +572,14 @@ const App = () => {
   return (
     <div class="app">
       <h1>Hello, {name()}!</h1>
-      <InputField label="Name" value={name()} onInput={setName} />
+      <input
+        type="text"
+        value={name()}
+        onInput={(e) => setName(e.currentTarget.value)}
+        placeholder="Enter your name"
+      />
       <p>You clicked {count()} times</p>
-      <Button variant="primary" onClick={() => setCount(count() + 1)}>
-        Click me
-      </Button>
+      <button onClick={() => setCount(count() + 1)}>Click me</button>
     </div>
   )
 }
@@ -607,7 +609,6 @@ render(() => <App />, document.getElementById('root'))`,
   }`,
     js: `import { createSignal } from 'solid-js'
 import { render } from 'solid-js/web'
-import { Button, InputField } from 'ew-solid-ui'
 
 const App = () => {
   const [name, setName] = createSignal('Solid')
@@ -616,11 +617,14 @@ const App = () => {
   return (
     <div class="app">
       <h1>Hello, {name()}!</h1>
-      <InputField label="Name" value={name()} onInput={setName} />
+      <input
+        type="text"
+        value={name()}
+        onInput={(e) => setName(e.currentTarget.value)}
+        placeholder="Enter your name"
+      />
       <p>You clicked {count()} times</p>
-      <Button variant="primary" onClick={() => setCount(count() + 1)}>
-        Click me
-      </Button>
+      <button onClick={() => setCount(count() + 1)}>Click me</button>
     </div>
   )
 }
@@ -667,6 +671,14 @@ export const baseEditorOptions = {
   scrollBeyondLastLine: false,
   fontSize: 14,
   tabSize: 2,
+  // 智能补全（VSCode 同款）
+  quickSuggestions: true,
+  suggestOnTriggerCharacters: true,
+  acceptSuggestionOnEnter: "on" as const,
+  tabCompletion: "on" as const,
+  parameterHints: { enabled: true },
+  // 代码片段补全（输入 div 按 Tab 补全标签）
+  snippetSuggestions: "inline" as const,
 };
 
 export const closeIcon = (className?: string) =>
