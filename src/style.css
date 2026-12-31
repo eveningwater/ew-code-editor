@@ -798,8 +798,6 @@ body[data-theme="hc-black"] .dependency-item {
   overflow-y: auto;
   background: var(--surface-bg);
   color: var(--text-primary);
-  /* teleported 到 body，必须用非常高的 z-index 才盖过 Monaco（z-index:100）和其他编辑器面板 */
-  z-index: 9999 !important;
 }
 
 .ew-select__option {
@@ -1186,4 +1184,14 @@ body[data-theme="vs-dark"] .ew-pop-box-wrapper,
 body[data-theme="hc-black"] .ew-pop-box-wrapper {
   background-color: #252526;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+/*
+ * @ew-color-picker/color-mode known issue (≤2.0.32)
+ * Up/down arrow buttons inherit default browser padding and get squashed.
+ * Remove once a fixed version is released.
+ */
+.ew-color-picker-mode-up-btn,
+.ew-color-picker-mode-down-btn {
+  padding: 0;
 }

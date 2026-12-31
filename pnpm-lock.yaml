@@ -16,38 +16,38 @@ importers:
   .:
     dependencies:
       '@ew-color-picker/alpha':
-        specifier: 2.0.31
-        version: 2.0.31
+        specifier: 2.0.32
+        version: 2.0.32
       '@ew-color-picker/box':
-        specifier: 2.0.31
-        version: 2.0.31
+        specifier: 2.0.32
+        version: 2.0.32
       '@ew-color-picker/button':
-        specifier: 2.0.31
-        version: 2.0.31
+        specifier: 2.0.32
+        version: 2.0.32
       '@ew-color-picker/core':
-        specifier: 2.0.31
-        version: 2.0.31
+        specifier: 2.0.32
+        version: 2.0.32
       '@ew-color-picker/hue':
-        specifier: 2.0.31
-        version: 2.0.31
+        specifier: 2.0.32
+        version: 2.0.32
       '@ew-color-picker/input':
-        specifier: 2.0.31
-        version: 2.0.31
+        specifier: 2.0.32
+        version: 2.0.32
       '@ew-color-picker/panel':
-        specifier: 2.0.31
-        version: 2.0.31
+        specifier: 2.0.32
+        version: 2.0.32
       '@ew-color-picker/predefine':
-        specifier: 2.0.31
-        version: 2.0.31
+        specifier: 2.0.32
+        version: 2.0.32
       '@ew-color-picker/select':
-        specifier: 2.0.31
-        version: 2.0.31
+        specifier: 2.0.32
+        version: 2.0.32
       '@ew-color-picker/style':
-        specifier: 2.0.31
-        version: 2.0.31
+        specifier: 2.0.32
+        version: 2.0.32
       '@ew-color-picker/utils':
-        specifier: 2.0.31
-        version: 2.0.31(@ew-color-picker/core@2.0.31)
+        specifier: 2.0.32
+        version: 2.0.32(@ew-color-picker/core@2.0.32)
       '@types/node':
         specifier: ^22.13.14
         version: 22.13.14
@@ -336,60 +336,45 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@ew-color-picker/alpha@2.0.31':
-    resolution: {integrity: sha512-8w5nv7MqLQFezh4HgqIgup79mhoe8cU+Lyah6CQPEp9ZxZEwy/4gd9Y3yNVuvpowHaVZ+061yvrAQq15+AjkBQ==}
+  '@ew-color-picker/alpha@2.0.32':
+    resolution: {integrity: sha512-dleNYMei0oi1Sek1Mmva7Rr+oj7gIglvADHbCY6AliVfN88gUKTPirAefxZY7a+d2gwPjc8tKrUbX9t4yHzEYQ==}
 
-  '@ew-color-picker/box@2.0.31':
-    resolution: {integrity: sha512-RroARCGefP0vNIw3NfUJlSJiHTlBSF8GkkPt2pWxm/rJxq5kproD2xUp/zevu7saW2h6s3qDFPYHmu8X4AyGCA==}
+  '@ew-color-picker/box@2.0.32':
+    resolution: {integrity: sha512-Oul4NoAP7Z3gmXApbGubcn0zR2koyZWjMOGK3le339qWW60agnZRt20IALCofsG1bGKmfSimYbfqReeghoIRoA==}
 
-  '@ew-color-picker/button@2.0.31':
-    resolution: {integrity: sha512-v4FkQsCANgnkIkiPOYgF0LNUVVnJ7QpICYkwYnaH9/Hbdb2Oc+X3fAigZUwHWfDxZ1PywJnJz5aZDncaeTBb5g==}
+  '@ew-color-picker/button@2.0.32':
+    resolution: {integrity: sha512-BnUs8o2W0S5oaXxH9h+IqAJKf8IXd3PcMiIlznfKTgd+dMfFy09kX2MNgmBY1606AsyIFM624vlfqCyUCHLXhQ==}
 
-  '@ew-color-picker/core@2.0.31':
-    resolution: {integrity: sha512-Kpvx3zHnFWIZco23pF7qMFEojUQQvLqbTIEcY+iEPaSW2dfYUIHCEA5uyqh2mnmlJWTy1ExNjrzkwbXP9ecK1A==}
+  '@ew-color-picker/core@2.0.32':
+    resolution: {integrity: sha512-7G0H4Me+Fk5AYvvqCyJExGLyc04f6ooaPPlTHqskA5MWtcIzb9MzjSSvWWvWGOmlvlzwPMk/nq9QSNeLp3MlWw==}
 
-  '@ew-color-picker/hue@2.0.31':
-    resolution: {integrity: sha512-YX4utDTmwRFWsRREfZRc7aMogMoMk7jkQoqBPRrScmhEwLTo0RNqDVfwIJJ86PohMOdvqAhorwo4XvTMUf/zvg==}
+  '@ew-color-picker/hue@2.0.32':
+    resolution: {integrity: sha512-+Out7vVUwrpBg6go9Adi7eO+sp2tTRTixW6VJrSJwR53hNBOK3N6bbEPDabHbp1PnOGk5v1hATkXA+KF9dMUew==}
 
-  '@ew-color-picker/input@2.0.31':
-    resolution: {integrity: sha512-jB5rPIafuIAcr6raQx1gYtAwe75ct51s0zL1Ben1EJH1jdzEkMbbD70YdOx0PBf36ueXQtlgncCSuaVAB6E0PA==}
+  '@ew-color-picker/input@2.0.32':
+    resolution: {integrity: sha512-ffuD4T8JSKDyNj0Se+jS9kVcnY5JfQSHoHUnSgoldEhxfVzJbMeWpQLoPx+lrjnKW07WfwZHNonILXDLaU1i1Q==}
 
-  '@ew-color-picker/panel@2.0.31':
-    resolution: {integrity: sha512-YgUB2F7S3XGeW5iKlhmW/IeI82Hs2e3394iOcE8EmLjWrVnmc5rV1MemzOjQB2tSzJI4EFEyvLtp1+emVfAnMA==}
+  '@ew-color-picker/panel@2.0.32':
+    resolution: {integrity: sha512-+o2lxhHyH2CJ9cfVqksgH8lY/6RnEI715v94DjyCiMQqOdAN0Y61Op8B9A6aAIWfpaC6O6X05vfzf66YTg5mxQ==}
 
-  '@ew-color-picker/predefine@2.0.31':
-    resolution: {integrity: sha512-Ig8EOlKaU4W/JHy3dvCYXJkNOdfQCnn8E4HOu8X1APm9FYlNvEMb4EPyb2ifwNbgx8HDqws7YD8SHe+7GnLpmA==}
+  '@ew-color-picker/predefine@2.0.32':
+    resolution: {integrity: sha512-JczRifiUdL3EZ3cixlfP1kqs0iWbo2XJjCoGMaYzixSXN9kNI60RRdIGBdWyFhWs06XdYPWyNbbh0t3kBKZiPA==}
 
-  '@ew-color-picker/select@2.0.31':
-    resolution: {integrity: sha512-p6X76eV4+ZpfGn/GAbZ2uiN8iHTUBzlwFv9M/CgkaYlrvFJHpXDNsXwYCe1OmvTq6+YZzX1WJP2ZycWjBZ4Nmw==}
+  '@ew-color-picker/select@2.0.32':
+    resolution: {integrity: sha512-a0MSyvZmqow4U2CWarJ010nez7e7l1CtlLexjWsJprJqnXYqaN44k/Sn/HwmZX9fNBG0VXPDAVuIxXL/iKlsGQ==}
 
-  '@ew-color-picker/style@2.0.31':
-    resolution: {integrity: sha512-Qw4I0b+dZDX0QjL2ieC91+ym/EiNBJgeGrQiIIHtjcVDpFWdM7UXjcTQBKlsxzbaySYYeAvanhDTc4euyy7MVg==}
+  '@ew-color-picker/style@2.0.32':
+    resolution: {integrity: sha512-GYr0dhLW1VdBKeaXtAd0pDeoTOsRKIFLo3xzTjBtintToUKLvkqatjhyDg91/rkWW7RHODSUX6r7U0qUKiQwcA==}
 
-  '@ew-color-picker/tooltip@2.0.31':
-    resolution: {integrity: sha512-GU10Y9vXK7FapWXL7iRHGqQ891a9Fryoj9ftMdLv8XjnpRs580sZEKXKAEVVNsLWjdir+LzK5EYNBuw75CGAXA==}
+  '@ew-color-picker/tooltip@2.0.32':
+    resolution: {integrity: sha512-COqqjly+wIS91FV18xEHJyRGhcrHwpNYx1UncyupE+NG1g0GLWu51ZbgDHeyZUbGd2eamqJgcgKsbMYL1DuTQw==}
 
-  '@ew-color-picker/utils@2.0.31':
-    resolution: {integrity: sha512-ajqKmcOi9fp2GZrFuU9DxtrxfrXvlvKHF2PyVdUfwTDpVXxmBrJnZyRnzgbBw1CjT2uVidhwB9rOdQksDYR++Q==}
+  '@ew-color-picker/utils@2.0.32':
+    resolution: {integrity: sha512-JhY5Rd7M0OFLkI5j0GnYXRFDCtzwgr+lfKEt0qytcpIQ8Ihvy8RvlY1f3T0dn9L9eQ0eAya0YBwO0XSNMgGjIg==}
     peerDependencies:
-      '@angular/core': '*'
-      '@ew-color-picker/core': ^2.0.31
-      preact: '*'
-      react: '*'
-      solid-js: '*'
-      vue: '*'
+      '@ew-color-picker/core': ^2.0.32
     peerDependenciesMeta:
-      '@angular/core':
-        optional: true
       '@ew-color-picker/core':
-        optional: true
-      preact:
-        optional: true
-      react:
-        optional: true
-      solid-js:
-        optional: true
-      vue:
         optional: true
 
   '@jridgewell/gen-mapping@0.4.0-beta.0':
@@ -1343,10 +1328,10 @@ snapshots:
   '@esbuild/win32-x64@0.25.1':
     optional: true
 
-  '@ew-color-picker/alpha@2.0.31':
+  '@ew-color-picker/alpha@2.0.32':
     dependencies:
-      '@ew-color-picker/core': 2.0.31
-      '@ew-color-picker/utils': 2.0.31(@ew-color-picker/core@2.0.31)
+      '@ew-color-picker/core': 2.0.32
+      '@ew-color-picker/utils': 2.0.32(@ew-color-picker/core@2.0.32)
     transitivePeerDependencies:
       - '@angular/core'
       - '@vue/reactivity'
@@ -1354,12 +1339,11 @@ snapshots:
       - react
       - solid-js
       - svelte
-      - vue
 
-  '@ew-color-picker/box@2.0.31':
+  '@ew-color-picker/box@2.0.32':
     dependencies:
-      '@ew-color-picker/core': 2.0.31
-      '@ew-color-picker/utils': 2.0.31(@ew-color-picker/core@2.0.31)
+      '@ew-color-picker/core': 2.0.32
+      '@ew-color-picker/utils': 2.0.32(@ew-color-picker/core@2.0.32)
     transitivePeerDependencies:
       - '@angular/core'
       - '@vue/reactivity'
@@ -1367,12 +1351,11 @@ snapshots:
       - react
       - solid-js
       - svelte
-      - vue
 
-  '@ew-color-picker/button@2.0.31':
+  '@ew-color-picker/button@2.0.32':
     dependencies:
-      '@ew-color-picker/core': 2.0.31
-      '@ew-color-picker/utils': 2.0.31(@ew-color-picker/core@2.0.31)
+      '@ew-color-picker/core': 2.0.32
+      '@ew-color-picker/utils': 2.0.32(@ew-color-picker/core@2.0.32)
     transitivePeerDependencies:
       - '@angular/core'
       - '@vue/reactivity'
@@ -1380,11 +1363,10 @@ snapshots:
       - react
       - solid-js
       - svelte
-      - vue
 
-  '@ew-color-picker/core@2.0.31':
+  '@ew-color-picker/core@2.0.32':
     dependencies:
-      '@ew-color-picker/utils': 2.0.31(@ew-color-picker/core@2.0.31)
+      '@ew-color-picker/utils': 2.0.32(@ew-color-picker/core@2.0.32)
     transitivePeerDependencies:
       - '@angular/core'
       - '@vue/reactivity'
@@ -1392,12 +1374,11 @@ snapshots:
       - react
       - solid-js
       - svelte
-      - vue
 
-  '@ew-color-picker/hue@2.0.31':
+  '@ew-color-picker/hue@2.0.32':
     dependencies:
-      '@ew-color-picker/core': 2.0.31
-      '@ew-color-picker/utils': 2.0.31(@ew-color-picker/core@2.0.31)
+      '@ew-color-picker/core': 2.0.32
+      '@ew-color-picker/utils': 2.0.32(@ew-color-picker/core@2.0.32)
     transitivePeerDependencies:
       - '@angular/core'
       - '@vue/reactivity'
@@ -1405,12 +1386,11 @@ snapshots:
       - react
       - solid-js
       - svelte
-      - vue
 
-  '@ew-color-picker/input@2.0.31':
+  '@ew-color-picker/input@2.0.32':
     dependencies:
-      '@ew-color-picker/core': 2.0.31
-      '@ew-color-picker/utils': 2.0.31(@ew-color-picker/core@2.0.31)
+      '@ew-color-picker/core': 2.0.32
+      '@ew-color-picker/utils': 2.0.32(@ew-color-picker/core@2.0.32)
     transitivePeerDependencies:
       - '@angular/core'
       - '@vue/reactivity'
@@ -1418,12 +1398,11 @@ snapshots:
       - react
       - solid-js
       - svelte
-      - vue
 
-  '@ew-color-picker/panel@2.0.31':
+  '@ew-color-picker/panel@2.0.32':
     dependencies:
-      '@ew-color-picker/core': 2.0.31
-      '@ew-color-picker/utils': 2.0.31(@ew-color-picker/core@2.0.31)
+      '@ew-color-picker/core': 2.0.32
+      '@ew-color-picker/utils': 2.0.32(@ew-color-picker/core@2.0.32)
     transitivePeerDependencies:
       - '@angular/core'
       - '@vue/reactivity'
@@ -1431,12 +1410,11 @@ snapshots:
       - react
       - solid-js
       - svelte
-      - vue
 
-  '@ew-color-picker/predefine@2.0.31':
+  '@ew-color-picker/predefine@2.0.32':
     dependencies:
-      '@ew-color-picker/core': 2.0.31
-      '@ew-color-picker/utils': 2.0.31(@ew-color-picker/core@2.0.31)
+      '@ew-color-picker/core': 2.0.32
+      '@ew-color-picker/utils': 2.0.32(@ew-color-picker/core@2.0.32)
     transitivePeerDependencies:
       - '@angular/core'
       - '@vue/reactivity'
@@ -1444,13 +1422,12 @@ snapshots:
       - react
       - solid-js
       - svelte
-      - vue
 
-  '@ew-color-picker/select@2.0.31':
+  '@ew-color-picker/select@2.0.32':
     dependencies:
-      '@ew-color-picker/core': 2.0.31
-      '@ew-color-picker/tooltip': 2.0.31(@ew-color-picker/core@2.0.31)
-      '@ew-color-picker/utils': 2.0.31(@ew-color-picker/core@2.0.31)
+      '@ew-color-picker/core': 2.0.32
+      '@ew-color-picker/tooltip': 2.0.32(@ew-color-picker/core@2.0.32)
+      '@ew-color-picker/utils': 2.0.32(@ew-color-picker/core@2.0.32)
     transitivePeerDependencies:
       - '@angular/core'
       - '@vue/reactivity'
@@ -1458,13 +1435,12 @@ snapshots:
       - react
       - solid-js
       - svelte
-      - vue
 
-  '@ew-color-picker/style@2.0.31': {}
+  '@ew-color-picker/style@2.0.32': {}
 
-  '@ew-color-picker/tooltip@2.0.31(@ew-color-picker/core@2.0.31)':
+  '@ew-color-picker/tooltip@2.0.32(@ew-color-picker/core@2.0.32)':
     dependencies:
-      '@ew-color-picker/utils': 2.0.31(@ew-color-picker/core@2.0.31)
+      '@ew-color-picker/utils': 2.0.32(@ew-color-picker/core@2.0.32)
     transitivePeerDependencies:
       - '@angular/core'
       - '@ew-color-picker/core'
@@ -1473,15 +1449,18 @@ snapshots:
       - react
       - solid-js
       - svelte
-      - vue
 
-  '@ew-color-picker/utils@2.0.31(@ew-color-picker/core@2.0.31)':
+  '@ew-color-picker/utils@2.0.32(@ew-color-picker/core@2.0.32)':
     dependencies:
       ew-responsive-store: 0.0.6
     optionalDependencies:
-      '@ew-color-picker/core': 2.0.31
+      '@ew-color-picker/core': 2.0.32
     transitivePeerDependencies:
+      - '@angular/core'
       - '@vue/reactivity'
+      - preact
+      - react
+      - solid-js
       - svelte
 
   '@jridgewell/gen-mapping@0.4.0-beta.0':
